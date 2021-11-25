@@ -4,7 +4,7 @@ Animations actually work just fine in Tetra3D, but require that you use the GLTF
 
 When you import a GLTF or GLB file, the contents get converted to Tetra3D objects and stored in a `Library`. This is a storage place for scenes, meshes, and animations. Animations are indexed according to their name.
 
-This page assumes you're using Blender.
+This page assumes you're using [Blender](https://www.blender.org).
 
 ## Object Animations
 
