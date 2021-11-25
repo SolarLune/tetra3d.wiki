@@ -1,4 +1,4 @@
-Nodes are the basic building block of the Scene in Tetra3D. Nodes can serve a spatial purpose (as children inherit their parents' transforms) and a hierarchical purpose (as children can find other nodes based on their positions within their parents' layouts). In this way, it's similar to how [Godot](godotengine.org) does its node-based scenegraph.
+Nodes are the basic building block of the Scene in Tetra3D. Nodes can serve a spatial purpose (as children inherit their parents' transforms) and a hierarchical purpose (informing which nodes are nearby or not hierarchically). In this way, it's similar to how [Godot](godotengine.org) does its node-based scenegraph.
 
 There are, currently, three kinds of Nodes in Tetra3D.
 
@@ -14,6 +14,11 @@ scene.Root.AddChildren(player)
 To remove it from the scene, you can use the root node's `RemoveChildren()` function: 
 ```
 scene.Root.RemoveChildren(player)
+```
+If you retrieve a Node from one of the `Get` functions, it will be simply something that implements the generic Node interface. You can cast it to something more specific if you need to.
+
+```
+player := scene.Root.Get("level1/player").(*Model)
 ```
 
 ## Finding a Node
@@ -32,7 +37,7 @@ A Node path is a string that identifies a Node's position in the scene hierarchy
          \_ Player
 ```
 
-The Player's node path would be `Level1/HouseB/Player` (the Root node is omitted from the path). You can get a Node's path by calling `Node.Path()`, and can find a Node using a node path string by using `Node.Get(path)`. Note that `Node.Get()` is relative to the starting Node. So, for example, `node.Get("Level1/HouseB/Player")` wouldn't work if called from the Player's Node.
+The Player's node path would be `Level1/HouseB/Player` (the Root node is omitted from the path). You can get a Node's path by calling `Node.Path()`, and can find a Node using a node path string by using `Node.Get(path)`. Note that `Node.Get(path)` is relative to the starting Node. So, for example, assuming you had a reference to the Player's node, `player.Get("Level1/HouseB/Player")` wouldn't work.
 
 Node paths also can "go up one component" using the "relative parent notation", `..`. In the above example, if you were to want to get the `HouseA` node from the `Player` node, you could do so with `player.Get("../../HouseA")`.
 
