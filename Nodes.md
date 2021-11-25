@@ -1,7 +1,3 @@
-Yo, 'sup. So this page will be talking about Nodes.
-
-# Nodes
-
 Nodes are the basic building block of the Scene in Tetra3D. Nodes can serve a spatial purpose (as children inherit their parents' transforms) and a hierarchical purpose (as children can find other nodes based on their positions within their parents' layouts). In this way, it's similar to how [Godot](godotengine.org) does its node-based scenegraph.
 
 There are, currently, three kinds of Nodes in Tetra3D.
