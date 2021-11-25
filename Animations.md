@@ -4,6 +4,8 @@ Animations actually work just fine in Tetra3D, but require that you use the GLTF
 
 When you import a GLTF or GLB file, the contents get converted to Tetra3D objects and stored in a `Library`. This is a storage place for scenes, meshes, and animations. Animations are indexed according to their name.
 
+This page assumes you're using Blender.
+
 ## Object Animations
 
 Object animations (objects simply moving, scaling, or rotating) work by simply calling `Node.AnimationPlayer.Play(animation)` on a Node - the animation can be retrieved from a `Library`. `AnimationPlayer` has a few different functions for controlling playback and a callback that can be set for when the playback loops.
