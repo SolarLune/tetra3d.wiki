@@ -3,7 +3,7 @@ Nodes are the basic building block of the Scene in Tetra3D. Nodes can serve a sp
 There are, currently, three kinds of Nodes in Tetra3D.
 
 1. Model, which is an individual, visual instance of a Mesh. This places a 3D model in the scene at a specific location.
-2. Camera, which is how the scene is viewed. They aren't visible in the game world (understandably), and do not _need_ to be in the scene graph to be used (since its presence in the graph wouldn't influence what it could see, unless it is itself a parent of an object.
+2. Camera, which is how the scene is viewed. They aren't visible in the game world (understandably), and do not _need_ to be in the scene graph to be used (since its presence in the graph wouldn't influence what it could see, unless it is itself a parent of an object. Cameras are not imported from external files, as they have to be created with a buffer size for width and height.
 3. NodeBase, which is essentially an empty node object, and is the "base" implementation of Nodes. Models and Cameras embed NodeBase, so they all have the same fundamental functions.
 
 Every Scene has a `Root` node, which is the starting point. To see a Model, or to be able to tell that a Node exists within the Scene, you'll need to add it to the Scene's Root node (or one of its children) using the `AddChildren()` function: 
