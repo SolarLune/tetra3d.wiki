@@ -1,12 +1,12 @@
-Nodes are the basic building block of the Scene in Tetra3D. Nodes can serve a spatial purpose (as children inherit their parents' transforms) and a hierarchical purpose (informing which nodes are nearby or not hierarchically). In this way, it's similar to how [Godot](godotengine.org) does its node-based scenegraph.
+Nodes are the basic building block of the Scene in Tetra3D. Nodes can serve a spatial purpose (as children inherit their parents' transforms) and a hierarchical purpose (informing which nodes are nearby or not hierarchically). In this way, it's similar to how [Godot](godotengine.org) does its node-based scenegraph. Internally, Node is an interface that defines functions Nodes need to have (position, scaling, rotation, parenting, etc).
 
 There are, currently, three kinds of Nodes in Tetra3D.
 
-1. Models, which are individual, visual instances of Meshes.
-2. Cameras, which are cameras that you can look through. They aren't visible in the game world (understandably).
-3. NodeBases, which are essentially empties. Models and Cameras embed NodeBase, so they all have the same fundamental functions (positioning, scaling, rotation, parenting, etc).
+1. Model, which is an individual, visual instance of a Mesh. This places a 3D model in the scene at a specific location.
+2. Camera, which is how the scene is viewed. They aren't visible in the game world (understandably), and do not _need_ to be in the scene graph to be used (since its presence in the graph wouldn't influence what it could see, unless it is itself a parent of an object.
+3. NodeBase, which is essentially an empty node object, and is the "base" implementation of Nodes. Models and Cameras embed NodeBase, so they all have the same fundamental functions.
 
-Every Scene has a `Root` node, which is the starting point. To see a Model, or be able to tell a Node exists within the Scene, you'll need to add it to the Scene's Root node (or one of its children) using the `AddChildren()` function: 
+Every Scene has a `Root` node, which is the starting point. To see a Model, or to be able to tell that a Node exists within the Scene, you'll need to add it to the Scene's Root node (or one of its children) using the `AddChildren()` function: 
 
 ```
 scene.Root.AddChildren(player)
@@ -15,7 +15,7 @@ To remove it from the scene, you can use the root node's `RemoveChildren()` func
 ```
 scene.Root.RemoveChildren(player)
 ```
-If you retrieve a Node from one of the `Get` functions, it will be simply something that implements the generic Node interface. You can cast it to something more specific if you need to.
+If you retrieve a node from one of the `Get` functions, it will be simply something that implements the generic Node interface. You can cast it to something more specific if you need to.
 
 ```
 player := scene.Root.Get("level1/player").(*Model)
@@ -23,7 +23,7 @@ player := scene.Root.Get("level1/player").(*Model)
 
 ## Finding a Node
 
-To easily find a Node, you have access to a few functions - `Node.Get()`, `Node.GetByName()`, and `Node.GetByTags()`. These three functions allow you to find a Node using its path, its name, or by getting any node that has the tags specified, respectively.
+To easily find a node, you have access to a few functions - `Node.Get()`, `Node.GetByName()`, and `Node.GetByTags()`. These three functions allow you to find a Node using its path, its name, or by getting any node that has the tags specified, respectively.
 
 ### Node Paths
 
