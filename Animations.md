@@ -1,5 +1,3 @@
-# Animations
-
 As of v0.3 (currently unreleased), animations actually work just fine in Tetra3D, but require that you use the GLTF or GLB file formats - the DAE importer doesn't currently support animations. This is because the Blender DAE exporter only supports one animation per object currently, so it makes more sense to simply support GLTF / GLB files for animations.
 
 When you import a GLTF or GLB file, the contents get converted to Tetra3D objects and stored in a `Library`. This is a storage place for scenes, meshes, and animations. Animations are indexed according to their name.
