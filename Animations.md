@@ -20,8 +20,6 @@ When a skinned Model's `Skinned` property is set to true, its vertices will take
 
 While a Model _does not_ need to be a child of the armature that is deforming it (either in Tetra3d or in Blender), doing so is advised as it makes duplicating an animated Model simpler, as you then only need to call `Clone()` on the armature's root. The skinned Model will also be duplicated and reassigned to point to the new bone tree.
 
-If you want to duplicate an animated model, the easiest way to do so is t
-
 ## Storing multiple animations in a single file
 
 To store multiple animations in a single file in Blender, you need to place the animations on separate tracks in the NLA (Nonlinear Animation) editor. You can do this by pressing the "Stash" buttons in the Action Editor. You can also press "Push Down" to move animations down to the top NLA track for the object (or create a new one if it doesn't exist or is occupied by a previous animation). You can use the up and down arrows to easily jump to these different animations to edit while keeping the animations starting on the same frame (0).
