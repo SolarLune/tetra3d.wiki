@@ -4,4 +4,4 @@ By default, image data is exported automatically as part of the GLTF / GLB file,
 
 When modeling your object in Blender, you can use an image node with your texture map and multiply it by vertex colors using the Vertex Color node. 
 
-In Blender, color management should be set to sRGB (which is the default). 
+Color management should be set to sRGB (which is the default) to be represented accurately both in Blender and Tetra3d.
