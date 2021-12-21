@@ -16,7 +16,8 @@ To remove it from the scene, you can use the root node's `RemoveChildren()` func
 ```
 scene.Root.RemoveChildren(player)
 ```
-If you retrieve a node from one of the `Get` functions, it will be simply something that implements the generic INode interface. You can cast it to something more specific if you need to.
+
+If retrieving a Node returns an object that implements the generic INode interface, you can cast it to something more specific as necessary.
 
 ```
 player := scene.Root.Get("level1/player").(*Model)
@@ -24,7 +25,7 @@ player := scene.Root.Get("level1/player").(*Model)
 
 ## Finding a Node
 
-To easily find a node, you have access to a few functions - `Node.Get()`, `Node.GetByName()`, and `Node.GetByTags()`. These three functions allow you to find a Node using its path, its name, or by getting any node that has the tags specified, respectively.
+To easily find a node, you have access to a few functions - `Node.Get()`, `Node.FindByName()`, and `Node.FindByTags()`. These three functions allow you to find a Node using its path, its name, or by getting any node that has the tags specified, respectively.
 
 ### Node Paths
 
@@ -47,5 +48,5 @@ Node paths also can "go up one component" using the "relative parent notation", 
 Tags are strings that one can assign to Nodes, allowing you to easily get Nodes by these tags. For example, if you were to make a bomb that explodes and destroys objects around it, you could assign `damageable` to all Nodes that are, well, damageable, and then get all nodes in the game world with the tag:
 
 ```
-damageable := scene.Root.GetMultipleByTags("damageable") // Returns []Node
+damageable := scene.Root.FindByTags("damageable") // Returns []INode
 ```
