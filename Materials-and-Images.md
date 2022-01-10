@@ -1,7 +1,29 @@
 (This page assumes you're using Blender as your 3D modeler.)
 
+## 
+
 By default, image data is exported automatically as part of the GLTF / GLB file, and so will be loaded automatically into Tetra3d. If you don't want to enable this, you can disable it by specifying a `GLTFLoadOptions` object when you call `tetra3d.LoadGLTFData()` or `tetra3d.LoadGLTFFile()`. Currently, each `Mesh` can only have one `Material`, and each `Material` can have one `*ebiten.Image` for texturing.
 
-When modeling your object in Blender, you can use an image node with your texture map and multiply it by vertex colors using the Vertex Color node. 
+When texturing your object in Blender, you should leave the material set to Principled BSDF and then modulate the base color using an image or vertex color as necessary (which you can do by clicking the yellow circle next to the Base Color color picker).
 
-Color management should be set to sRGB (which is the default) for colors to be visually accurate both in Blender and Tetra3d.
+Color management should be set to sRGB in the file's Render Properties (which is the default) for colors to be visually accurate both in Blender and Tetra3d.
+
+Textures currently do not wrap properly in Tetra3D as Ebiten puts all textures in an atlas for simplicity, so keep this in mind.
+
+## Transparency
+
+![Transparency demo](https://camo.githubusercontent.com/187031bbf0c7b88f38fab683ec08659e7f5b8240e5ebcf6777f7aab5ce4e1fc3/68747470733a2f2f692e696d6775722e636f6d2f3444684a6f6d432e6a7067)
+
+Transparency is implemented by using an opaque or transparent texture and toggling between three different transparency modes on a Material. The three options are opaque (which is default), fully transparent, and alpha clip. Note that the differences between these materials primarily influence how they write to the depth buffer, and so if they obscure other objects. If the depth buffer isn't enabled, material transparency modes wouldn't influence how objects are rendered to the screen.
+
+- Opaque materials write to the depth buffer and obscure objects behind them. Simple.
+- Transparent materials don't write to the depth buffer - they do not obscure objects behind them. They are rendered in a second render pass after all non-transparent materials, and in back-to-front sorting order.
+- Alpha clip materials write their textures' alpha values to the depth buffer, but not the transparent portions - this would be useful for certain textures or materials that are wholly transparent or opaque - for example, for a 2D sprite, or a cloak with frayed edges.
+
+Transparency modes are loaded in from exported GLTF files, which comes from Blender's `Material > Blend Mode` settings if you're using Blender. 
+
+![Blender's Alpha Blend options](https://i.imgur.com/x3LXexw.png)
+
+- Tetra3D's Opaque is Blender's Opaque
+- Tetra3D's Transparent is Blender's Alpha Blend or Alpha Hash
+- Tetra3D's Alpha Clip is Blender's Alpha Clip
