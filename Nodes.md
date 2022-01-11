@@ -45,7 +45,7 @@ Node paths also can "go up one component" using the "relative parent notation", 
 
 ### Tags
 
-Tags are strings that one can assign to Nodes, allowing you to easily get Nodes by these tags. For example, if you were to make a bomb that explodes and destroys objects around it, you could assign `damageable` to all Nodes that are, well, damageable, and then get all nodes in the game world with the tag:
+A Tags object is essentially a map of string keys to interface{} values. Each Node has a Tags object, allowing you to easily get Nodes by these tags. For example, if you were to make a bomb that explodes and destroys objects around it, you could assign a `damageable` tag (with whatever value you wanted) to all Nodes that are damageable, and then get all nodes in the Scene with the tag:
 
 ```
 damageable := scene.Root.FindByTags("damageable") // Returns []INode
