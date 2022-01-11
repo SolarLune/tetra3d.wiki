@@ -1,10 +1,10 @@
 The depth texture is, by default, rendered when rendering a Model in Tetra3D. The texture allows objects to intersect by checking to see if a previous object has written to the texture with a higher depth value. If so, the rendering object can draw on top. If not, it can't, and so you get a visual intersection.
 
-Previously, the depth texture was a simple grayscale texture, indicating the overall depth from 0 to 1 (so a maximum of 256 colors / a maximum of 256 depth values). Now, the depth texture has been upgraded to give more precision by embedding the depth in the R, G, and B channels of the texture. Below is an example.
+Previously, the depth texture was a simple grayscale texture, indicating the overall depth from 0 to 1 (so a maximum of 256 depth values). Now, the depth texture has been upgraded to give more precision by embedding the depth in the R, G, and B channels of the texture. Below is an example.
 
 ![Depth texture example](https://i.imgur.com/tyxfwWW.gif)
 
-The depth increases in R, G, and B values the further away it gets from the camera, with each channel cycling as it reaches its upper limit of 255. To get the actual depth value (from 0 to 1) from this texture using [Kage](https://ebiten.org/documents/shader.html#Shading_language_Kage), you would decode the depth of the color from the texture using a decoding function:
+As can be seen in the gif, depth increases in the R, G, and B channels _separately_ the further away it gets from the camera, with each channel cycling as it reaches its upper limit of 255. To get the actual depth value (from 0 to 1) from this texture using [Kage](https://ebiten.org/documents/shader.html#Shading_language_Kage), you would decode the depth of the color from the texture using a decoding function:
 
 ```go
 func decodeDepth(rgba vec4) float {
