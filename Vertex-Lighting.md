@@ -1,3 +1,5 @@
+![Vertex Lighting](https://i.imgur.com/ZAAUtZ0.png)
+
 Lighting has been implemented in Tetra3d as of v0.5, and is done on a per-vertex basis. At some point, it might be better to handle lighting via a fragment shader instead, but that would require rendering the scene to a normal texture, which I have yet to implement.
 
 There are three kinds of lights - Point, Directional, and Ambient. They are all Nodes, which can be positioned and parented like any other Node.
