@@ -72,3 +72,37 @@ fmt.Println(pType.Is(tetra3d.NodeTypeNode))             // prints "true" - a Poi
 
 fmt.Println(pType.Is(tetra3d.NodeTypeDirectionalLight)) // prints "false" - a Point Light is NOT a Directional Light
 ```
+
+You can use the type to search for Nodes as well.
+
+```go
+lights := scene.Root.FindByType(tetra3d.NodeTypeLight) // Returns a []INode, all of which should be any kind of lights
+```
+
+The type hierarchy is as follows:
+
+```
+NodeTypeNode
+     |
+     |--- NodeTypeModel
+     |
+     |--- NodeTypeCamera
+     |
+     |--- NodeTypeBounding
+     |         |
+     |         |--- NodeTypeBoundingAABB
+     |         |
+     |         |--- NodeTypeBoundingCapsule
+     |         |
+     |         |--- NodeTypeBoundingTriangles
+     |         |
+     |         |--- NodeTypeBoundingSphere
+     |
+     |--- NodeTypeLight
+     |         |
+     |         |--- NodeTypeAmbientLight
+     |         |
+     |         |--- NodeTypePointLight
+     |         |
+     |         |--- NodeTypeDirectionalLight
+```
