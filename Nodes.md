@@ -9,17 +9,17 @@ There are, currently, four kinds of Nodes in Tetra3D.
 
 Every Scene has a `Root` node, which is the starting point. To see a Model, or to be able to tell that a Node exists within the Scene, you'll need to add it to the Scene's Root node (or one of its children) using the `AddChildren()` function: 
 
-```
+```go
 scene.Root.AddChildren(player)
 ``` 
 To remove it from the scene, you can use the root node's `RemoveChildren()` function: 
-```
+```go
 scene.Root.RemoveChildren(player)
 ```
 
 If retrieving a Node returns an object that implements the generic INode interface, you can cast it to something more specific as necessary.
 
-```
+```go
 player := scene.Root.Get("level1/player").(*Model)
 ```
 
@@ -47,6 +47,28 @@ Node paths also can "go up one component" using the "relative parent notation", 
 
 A Tags object is essentially a map of string keys to interface{} values. Each Node has a Tags object, allowing you to easily get Nodes by these tags. For example, if you were to make a bomb that explodes and destroys objects around it, you could assign a `damageable` tag (with whatever value you wanted) to all Nodes that are damageable, and then get all nodes in the Scene with the tag:
 
-```
+```go
 damageable := scene.Root.FindByTags("damageable") // Returns []INode
+```
+
+### Types
+
+Each Node has a Type() function, which returns the Node's NodeType. A NodeType is just a string, but it represents the Node's type and can be used to determine if a Node "extends" another node type. As an example, you can determine if a node is a point light:
+
+```go
+isPoint := point.Type().Is(tetra3d.NodeTypePointLight)
+```
+
+`Is()` returns true if the type is more generic, but not if it's more specific or of a different type:
+
+```go
+pType := scene.Root.Get("PointLight").Type() // Let's assume "PointLight" is a point light node
+
+fmt.Println(pType.Is(tetra3d.NodeTypePointLight))       // prints "true" - a Point Light is a Point Light (of course)
+
+fmt.Println(pType.Is(tetra3d.NodeTypeLight))            // prints "true" - a Point Light is a kind of light
+
+fmt.Println(pType.Is(tetra3d.NodeTypeNode))             // prints "true" - a Point Light is a kind of node
+
+fmt.Println(pType.Is(tetra3d.NodeTypeDirectionalLight)) // prints "false" - a Point Light is NOT a Directional Light
 ```
