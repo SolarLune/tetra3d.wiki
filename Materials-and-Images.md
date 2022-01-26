@@ -30,4 +30,4 @@ Transparency modes are loaded in from exported GLTF files, which comes from Blen
 
 ## Backface Culling
 
-By default, when importing a GLTF file into Tetra3D, the backface culling setting isn't loaded. This is because by default, Blender does not enable backface culling (as can be seen in the screenshot above). To enable this, simply set the `GLTFLoadOptions.LoadBackfaceCulling` bool.
+By default, when importing a GLTF file into Tetra3D, each material's backface culling setting is exported, but is not loaded. This is because by default, Blender does not enable backface culling (as can be seen in the screenshot above). To enable this, simply set the `GLTFLoadOptions.LoadBackfaceCulling` bool; after which, the Backface Culling option in the Blender Material panel will influence the backface culling property of each material in Tetra3D.
