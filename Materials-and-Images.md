@@ -27,3 +27,7 @@ Transparency modes are loaded in from exported GLTF files, which comes from Blen
 - Tetra3D's Opaque is Blender's Opaque
 - Tetra3D's Transparent is Blender's Alpha Blend or Alpha Hash
 - Tetra3D's Alpha Clip is Blender's Alpha Clip
+
+## Backface Culling
+
+By default, when importing a GLTF file into Tetra3D, the backface culling setting isn't loaded. This is because by default, Blender does not enable backface culling (as can be seen in the screenshot above). To enable this, simply set the `GLTFLoadOptions.LoadBackfaceCulling` bool.
