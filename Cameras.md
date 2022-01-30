@@ -1,6 +1,6 @@
-## Importing Cameras from GLTF
+## Importing Cameras
 
-When exporting cameras from Blender through GLTF, they export with an additional node in between the camera and its parent to correct the orientation difference between Blender (where +Z is up and -Y is forward) and OpenGL / Tetra3D (where +Y is up and -Z is forward). The added Node will have the name of the original Camera in Blender, while the actual camera will have the original name plus "_Correction". This process is done so that animations involving the camera's transform work correctly when importing from GLTF.
+When exporting cameras directly in a scene from Blender through GLTF, they export with an additional node in between the camera and its parent to correct the orientation difference between Blender (where +Z is up and -Y is forward) and OpenGL / Tetra3D (where +Y is up and -Z is forward). The added Node will have the name of the original Camera in Blender, while the actual camera object will have the original name plus "_Correction". This process is done so that animations involving the camera's transform work correctly when importing from GLTF.
 
 ## Depth texture
 
