@@ -1,0 +1,28 @@
+When rendering objects using a camera, it can return useful debug information that you can use to ensure your game is running as smoothly as possible.
+
+## Camera debug stats
+
+When rendering models through a Camera, Tetra3D will record stats that you can use to optimize and profile your game; they are accessible under `Camera.DebugInfo`, and can be quickly rendered to the screen using `Camera.DrawDebugText()`.
+
+The debug stat categories are as follows:
+
+```
+FPS
+Total render frame-time
+Skinned mesh animation time
+Lighting frame-time (current out of total)
+Draw calls (current out of total)
+Rendered triangles (current out of total)
+Active Lights (current out of total)
+```
+
+- FPS represents the total average FPS (frames per second, or framerate) of the game. This stat takes into account anything that could make the game as a whole slow down (i.e. including logic, pathfinding, networking, etc).
+- Total render frame time is the amount of time spent rendering the frame, including transforming vertices, skinning meshes, performing any lighting, or running a custom vertex program on a mesh. Basically, this sums up the CPU portion of rendering with Tetra3D. If the main thread were to block in order to send data to the GPU, it would show up here as well.
+- Skinned mesh animation time is how much time is spent specifically skinning animated meshes. This can be useful to know, as you might want to avoid skinning meshes if too much time is being spent on this unnecessarily.
+- Draw calls represents how many times Tetra3D sends triangle data to the GPU. Essentially, it's the number of objects + the number of materials on each object if greater than 1. Keeping this stat down is of key importance to maintaining a high frame-rate. If you can merge draw calls together (by merging objects and sharing materials, either in your 3D modeler or by using `Model.Merge()`), Tetra3D will be able to send as many triangles as possible together at the same time, thereby keeping draw calls down. The first number is the currently rendered total, while the second is the total that could be rendered at any given time.
+- Rendered triangles is how many triangles (out of the total) are currently being rendered through the camera. This is also important to keep down to maintain a steady, high framerate.
+- Active lights is how many lights you have active in your scene (out of the total in the scene), shining on various models.
+
+## Bounds debugging
+
+TODO
