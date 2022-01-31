@@ -1,14 +1,17 @@
-(This page assumes you're using Blender as your 3D modeler.)
+(Note that this page assumes you're using Blender as your 3D modeler.)
 
-## Tips
+## Draw calls and MeshParts
 
-When texturing your object in Blender, you should leave the material set to Principled BSDF and then modulate the base color using an image or vertex color as necessary (which you can do by clicking the yellow circle next to the Base Color color picker). By using the Principled shader, textures are properly exported in addition.
+A draw call is when Tetra3D sends triangle data to the GPU to render. This happens for each renderable portion (a `MeshPart`) in a Mesh. Meshes are usually split apart into MeshParts according to material slots. If a single material slot is used across an entire Mesh, then all its triangles will belong to a single MeshPart, and so will render in a single draw call (which is good, because it's much faster to batch many triangles together into fewer draw calls than to send fewer triangles to the GPU in more draw calls). 
 
-Color management should be set to sRGB in the file's Render Properties (which is the default) for colors to be visually accurate both in Blender and Tetra3d.
+Depth testing has been implemented, but only works between rendered objects. However, by using multiple material slots, you can make a model render in multiple draw calls, thereby allowing depth testing between portions of the model.
 
-Textures currently do not wrap properly in Tetra3D as Ebiten puts all textures in an atlas for simplicity, so keep this in mind if your UV values exceed the 0.0 to 1.0 range.
+When merging Models together using `Model.Merge()`, the receiving Model will reuse its existing MeshParts to merge any passed Models' MeshParts as necessary if:
 
-By default, textures are combined into the GLTF / GLB file, and so will be loaded automatically into Tetra3d. If you don't want to enable this, you can disable it by creating a `GLTFLoadOptions` object, setting its `LoadImages` field, and then passing that into `tetra3d.LoadGLTFData()` or `tetra3d.LoadGLTFFile()`. Currently, each `Mesh` can only have one `Material`, and each `Material` can have one `ebiten.Image` for texturing.
+1) a MeshPart with the needed Material already exists, and 
+2) Merging another MeshPart into it won't exceed the triangle limit (21845) / vertex limit (65535).
+
+Otherwise, it will make a new MeshPart as necessary, which means another draw call. In other words, it will be as efficient as possible, and you won't generally have to worry about the results after calling `Model.Merge()`. However, to get the best effects, you want the objects merged 
 
 ## Transparency
 
@@ -31,3 +34,13 @@ Transparency modes are loaded in from exported GLTF files, which comes from Blen
 ## Backface Culling
 
 By default, when importing a GLTF file into Tetra3D, each material's backface culling setting is exported, but is not loaded. This is because by default, Blender does not enable backface culling (as can be seen in the screenshot above). To enable this, simply set the `GLTFLoadOptions.LoadBackfaceCulling` bool; after which, the Backface Culling option in the Blender Material panel will influence the backface culling property of each material in Tetra3D.
+
+## Tips
+
+When texturing your object in Blender, you should leave the material set to Principled BSDF and then modulate the base color using an image or vertex color as necessary (which you can do by clicking the yellow circle next to the Base Color color picker). By using the Principled shader, textures are properly exported in addition.
+
+Color management should be set to sRGB in the file's Render Properties (which is the default) for colors to be visually accurate both in Blender and Tetra3d.
+
+Textures currently do not wrap properly in Tetra3D as Ebiten puts all textures in an atlas for simplicity, so keep this in mind if your UV values exceed the 0.0 to 1.0 range.
+
+By default, textures are combined into the GLTF / GLB file, and so will be loaded automatically into Tetra3d. If you don't want to enable this, you can disable it by creating a `GLTFLoadOptions` object, setting its `LoadImages` field, and then passing that into `tetra3d.LoadGLTFData()` or `tetra3d.LoadGLTFFile()`. 
