@@ -25,4 +25,4 @@ Active Lights (current out of total)
 
 ## Bounds debugging
 
-You can use `Camera.DrawDebugBounds()` to draw the shapes for bounds objects onscreen to help debug where they're placed.
+You can use `Camera.DrawDebugBounds()` to draw the shapes for bounds objects onscreen to help debug where they're placed. `Camera.DrawDebugBoundsColored()` allows you to draw the bounds for shapes using different colors for each of the different bounds types.
