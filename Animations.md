@@ -1,8 +1,8 @@
+(This page assumes you're using [Blender](https://www.blender.org) as your 3D modeling suite.)
+
 As of v0.3, animations actually work just fine in Tetra3d, but require that you use the GLTF or GLB file formats - the DAE importer doesn't currently support animations. This is because the Blender DAE exporter only supports one animation per object currently, so it makes more sense to simply support GLTF / GLB files for animations.
 
-When you import a GLTF or GLB file, the contents get converted to Tetra3D objects and stored in a Library. This is a storage place for scenes, meshes, materials, and animations. Animations are indexed according to their name. Playback of animations starts on frame 0.
-
-(This page assumes you're using [Blender](https://www.blender.org) as your 3D modeling suite.)
+When you import a GLTF or GLB file, the contents get converted to Tetra3D objects and stored in a Library. This is a storage place for scenes, meshes, materials, and animations, animations being indexed according to their name. Playback of animations starts on frame 0. To play back an animation, call `AnimationPlayer.Play(animation)` with a reference to the animation, and call `AnimationPlayer.Update(dt)` each frame with the delta time value (i.e. 1.0/60 FPS, if 60 FPS is your target, and you're not doing any delta timestep adjustment).
 
 ## Object Animations
 
