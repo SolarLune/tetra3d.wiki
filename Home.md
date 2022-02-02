@@ -1,1 +1,3 @@
 Welcome to the Tetra3d wiki!
+
+This wiki serves to house some auxiliary information or examples that can help to further explain both how to use Tetra3D, as well as give some clarity into its internal systems. Of course, the goal is to have sufficient documentation directly in the code to help explain any questions that may arise, but some deep information can be better conveyed on the Wiki pages here. Hopefully this will be effective in serving as a general central location for such explanations.
