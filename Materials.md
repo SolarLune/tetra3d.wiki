@@ -4,14 +4,14 @@
 
 A draw call is when Tetra3D sends triangle data to the GPU to render. This happens for each renderable portion (a `MeshPart`) in a Mesh. Meshes are usually split apart into MeshParts according to material slots. If a single material slot is used across an entire Mesh, then all its triangles will belong to a single MeshPart, and so will render in a single draw call (which is good, because it's much faster to batch many triangles together into fewer draw calls than to send fewer triangles to the GPU in more draw calls). 
 
-Depth testing has been implemented, but only works between rendered objects. However, by using multiple material slots, you can make a model render in multiple draw calls, thereby allowing depth testing between portions of the model.
+Depth testing / intersection has been implemented, but only works between draw calls. However, by using multiple materials on an individual model, you can make it render in multiple draw calls, thereby allowing depth testing between portions of the model, if necessary.
 
 When merging Models together using `Model.Merge()`, the receiving Model will reuse its existing MeshParts to merge any passed Models' MeshParts as necessary if:
 
 1) a MeshPart with the needed Material already exists, and 
 2) Merging another MeshPart into it won't exceed the triangle limit (21845) / vertex limit (65535).
 
-Otherwise, it will make a new MeshPart as necessary, which means another draw call. In other words, it will be as efficient as possible, and you won't generally have to worry about the results after calling `Model.Merge()`. However, to get the best effects, you want the objects merged 
+Otherwise, it will make a new MeshPart as necessary, which means another draw call. In other words, it will be as efficient as possible, and you won't generally have to worry about the results after calling `Model.Merge()`. However, to get the best effects, you want the objects merged to share Materials (see the [stress demo](https://github.com/SolarLune/Tetra3d/blob/main/examples/stress/main.go)). If they have unique materials, then they will all necessitate their own MeshParts, which means you won't get any real benefit from merging them together.
 
 ## Transparency
 
