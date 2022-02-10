@@ -3,9 +3,9 @@ Nodes are the basic building block of the Scene in Tetra3D. Nodes can serve a sp
 There are, currently, four kinds of Nodes in Tetra3D.
 
 1. Model, which is an individual, visual instance of a Mesh. This places a 3D model in the scene at a specific location.
-2. Camera, which is how the scene is viewed. They aren't visible in the game world (understandably), and do not _need_ to be in the scene graph to be used (since its presence in the graph wouldn't influence what it could see, unless it is itself a parent of a Node. Cameras are not imported from external files, as they have to be created with a buffer size for width and height.
+2. Camera, which is how the scene is viewed. They aren't visible in the game world (understandably), and do not _need_ to be in the scene graph to be used (since its presence in the graph wouldn't influence what it could see, unless it is itself a parent of a Node. Assuming the GLTF file has Cameras in a scene, Cameras will be imported from GLTF files with the backing texture size specified in the passed `GLTFLoadOptions` struct.
 3. BoundingObjects, which is a category of Node designed for collision / intersection testing. There are four BoundingObject Nodes: `BoundingAABB`, `BoundingSphere`, `BoundingCapsule`, and `BoundingTriangles`.
-4. Node, which is essentially an empty node object, and is the "base" implementation of Nodes. The other node implementations all embed `Node`, so they all have the same fundamental functions.
+4. Node, which is essentially an empty node object, and is the "base" implementation of Nodes. The other node implementations all embed `Node`, so they all have the same fundamental functions. An empty in a GLTF file, when imported, becomes a Node.
 
 Every Scene has a `Root` node, which is the starting point. To see a Model, or to be able to tell that a Node exists within the Scene, you'll need to add it to the Scene's Root node (or one of its children) using the `AddChildren()` function: 
 
@@ -17,10 +17,11 @@ To remove it from the scene, you can use the root node's `RemoveChildren()` func
 scene.Root.RemoveChildren(player)
 ```
 
-If retrieving a Node returns an object that implements the generic INode interface, you can cast it to something more specific as necessary.
+You can also use a Node's `Unparent()` function for the same result. If retrieving a Node returns an object that implements the generic INode interface, you can cast it to something more specific as necessary.
 
 ```go
-player := scene.Root.Get("level1/player").(*Model)
+player := scene.Root.Get("level1/player") // Just an INode
+playerModel := player.(*Model)            // A Model, specifically
 ```
 
 ## Finding a Node
@@ -45,7 +46,7 @@ Node paths also can "go up one component" using the "relative parent notation", 
 
 ### Tags
 
-A Tags object is essentially a map of string keys to interface{} values. Each Node has a Tags object, allowing you to easily get Nodes by these tags. For example, if you were to make a bomb that explodes and destroys objects around it, you could assign a `damageable` tag (with whatever value you wanted) to all Nodes that are damageable, and then get all nodes in the Scene with the tag:
+A Tags object is essentially a map of string keys to `interface{}` values. Each Node has a Tags object, allowing you to easily get Nodes by these tags. For example, if you were to make a bomb that explodes and destroys objects around it, you could assign a `damageable` tag (with whatever value you wanted) to all Nodes that are damageable, and then get all nodes in the Scene with the tag:
 
 ```go
 damageable := scene.Root.FindByTags("damageable") // Returns []INode
