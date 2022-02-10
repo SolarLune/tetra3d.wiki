@@ -11,6 +11,6 @@ Currently, AABB > Triangles and Triangles > Triangles intersections are buggy.
 
 To check for intersections, you simply call `BoundingObject.Intersecting(otherBounds)` to see if an object is intersecting with another. You can also get more detail with `BoundingObject.Intersection(otherBounds)`, which returns an IntersectionResult. 
 
-An IntersectionResult is the result of an intersection, and contains information, like the contact point (which currently isn't that accurate) and the MTV (or minimum translation vector). You can use the MTV to easily move the intersecting object away from the other object.
+An IntersectionResult is the result of an intersection, and contains one or more Intersections. Each intersection contains information regarding an intersection between the two Bounds objects, like the contact point (which currently isn't that accurate) and the MTV (or minimum translation vector). You can use the MTV to easily move the intersecting object away from the other object.
 
-Adding the normal of the intersection to the IntersectionResult is on the to-do list. Ray testing would also be very useful to add, but is currently on the to-do list.
+Adding the normal of the intersection to the IntersectionResult is on the to-do list. Ray testing would also be very useful to add.
