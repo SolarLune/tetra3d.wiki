@@ -37,3 +37,18 @@ Without the Blender add-on, properties as set up in the vanilla Custom Propertie
 However, the flow to create and edit custom properties in Blender is a bit awkward, and it's not possible currently to copy custom properties across multiple objects. 
 
 This being the case, the Tetra3D add-on steps in to help fill this role - it allows you to easily add, delete, copy, reorder, and tweak game properties, as can be seen in the screenshot above.
+
+## Collections
+
+Collections, or groups, are also handled, thanks to the add-on. Essentially, the collection instance object becomes a Node, and the objects that compose the Collection are instantiated and parented to that Node. 
+
+So, for example, if you have a collection named "Group" that is comprised of two objects (A and B), and instantiate it, you would end up with a hierarchy like this in-game:
+
+```
+Root
+  |_ Group
+       |__ A
+       |__ B
+```
+
+Linked objects from separate blend files are not yet supported.
