@@ -29,3 +29,7 @@ To store multiple animations in a single file in Blender, you need to place the 
 ## Blending
 
 When you play an animation through an AnimationPlayer, by default it will overwrite any previously playing Animation. To blend from the previous animation into the next one, simply set `AnimationPlayer.BlendTime` to the amount of time (in seconds) to blend between the two animations.
+
+## Markers
+
+To use markers in your animations to time events, you'll need to install the Tetra3D Blender add-on. See the wiki page on the [[Blender Add-on|Blender-Addon.md#Markers]].

@@ -14,3 +14,7 @@ To check for intersections, you simply call `BoundingObject.Intersecting(otherBo
 An IntersectionResult is the result of an intersection, and contains one or more Intersections. Each intersection contains information regarding an intersection between the two Bounds objects, like the contact point (which currently isn't that accurate) and the MTV (or minimum translation vector). You can use the MTV to easily move the intersecting object away from the other object.
 
 Adding the normal of the intersection to the IntersectionResult is on the to-do list. Ray testing would also be very useful to add.
+
+## Creating Bounds
+
+There are two ways to create bounding objects in Tetra3D - one way is to do so in code, by simply creating the desired Node and adding it to the node tree. Assuming you use Blender, the other way is to do so from Blender directly. If you install the Blender Add-on, you can specify the Bounds type of an object in Blender, which will then be instantiated as a child underneath the object when creating the scene. See the [[Blender Add-on|Blender-Addon.md#Object_Properties]] page for more information.

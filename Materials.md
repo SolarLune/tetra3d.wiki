@@ -37,10 +37,8 @@ By default, when importing a GLTF file into Tetra3D, each material's backface cu
 
 ## Tips
 
-When texturing your object in Blender, you should leave the material set to Principled BSDF and then modulate the base color using an image or vertex color as necessary (which you can do by clicking the yellow circle next to the Base Color color picker). By using the Principled shader, textures are properly exported in addition.
+When texturing your object in Blender, you should leave the material set to Principled BSDF and then modulate the base color using an image to assign a texture to the Material. (You can do this by clicking the yellow circle next to the Base Color color picker.) By using the Principled shader, textures are properly exported while the preview shows what the material should look like.
 
 Color management should be set to sRGB in the file's Render Properties (which is the default) for colors to be visually accurate both in Blender and Tetra3d.
 
-Textures currently do not wrap properly in Tetra3D as Ebiten puts all textures in an atlas for simplicity, so keep this in mind if your UV values exceed the 0.0 to 1.0 range.
-
-By default, textures are combined into the GLTF / GLB file, and so will be loaded automatically into Tetra3d. If you don't want to enable this, you can disable it by creating a `GLTFLoadOptions` object, setting its `LoadImages` field, and then passing that into `tetra3d.LoadGLTFData()` or `tetra3d.LoadGLTFFile()`. 
+If you're not using the add-on, textures will be combined into the GLTF / GLB file, and so will be loaded automatically into Tetra3d when loading a mesh.

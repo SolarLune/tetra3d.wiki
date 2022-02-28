@@ -1,18 +1,18 @@
-Tetra3D is a relatively simple 3D hybrid renderer first and foremost. However, I've created a Blender add-on to help smooth out the workflow a bit and gain some additional features. You don't have to install the add-on to use Tetra3D, but it definitely helps if you want to "dig in" a bit more and use Blender to create content for usage with Tetra.
+Tetra3D is a relatively simple 3D renderer first and foremost. However, I've created a Blender add-on to help smooth out the workflow a bit and gain some additional features. You don't have to install the add-on to use Tetra3D, but it definitely helps if you want to "dig in" a bit more and use Blender to create content for usage with Tetra.
 
 ## Installation
 
 To install the Tetra3D add-on, you simply download the .py file from the most-recent releases entry, or from the repo's "home" file list. After that, open Blender, go to the Edit > Preferences menu, and then the Add-ons section. 
 
-Choose "Install" from the top-right, and select the `tetra3d.py` file you downloaded. Confirm it's installed by searching for it in the add-ons list (or by searching for "Tetra3D" in the search bar at the top-right). Once you've confirmed it's there, enable it by checking its checkbox at the right-hand side of the Tetra3D entry. That will complete the process.
+Choose "Install" from the top-right, and select the `tetra3d.py` file you downloaded. Enable it by checking its checkbox at the right-hand side of the Tetra3D entry. That will complete the process.
 
-Adding the Tetra3D add-on to Blender will give you two new Tetra3D panels - one in the Render Properties section (where the Camera icon is), and the other in the Object Properties section (where the Object icon [which looks like a "selected" square] is).
+Adding the Tetra3D add-on to Blender will give you  a few new Tetra3D panels - one in the Render Properties section (where the Camera icon is), one in the Object Properties section (where the Object icon [which looks like a "selected" square] is), and one in the Material Properties section.
 
 ## Renderer Properties
 
-![Export on save](images/addon-export.png)
+![Export options](images/addon-export.png)
 
-_Export on Save options, available in the Render Properties section_
+_Export options, available in the Render Properties section_
 
 To export data from Blender for use with Tetra3D, you can either enable export on save (as described below) and save, or press the Export button above. Note that the second export format option, `.gltf + .bin + textures`, isn't supported properly by Tetra3d as of yet.
 
@@ -20,12 +20,16 @@ By enabling the Export on Save checkbox, your blend file will export to the file
 
 You can change the filepath and file format to export the data in, as well (note that Tetra3D doesn't properly support the GLTF + bin option). If you leave the filepath blank, it will use the same filepath and filename as the current .blend file. Otherwise, it will expect a full filepath. You can change whether cameras and lights export along-side the data, as well.
 
-You can also choose to pack the textures into the GLTF file, which means that they will be automatically loaded from the file when loading the models. If you choose not to pack the textures into the GLTF file, the Texture will not be loaded automatically when the mesh is loaded, and so the models rendering with this mesh will, by default, not render with their texture. Instead, the `Mesh.TexturePath` property will populate with the relative path to the texture from the exported mesh file location.
+You can also choose to pack the textures into the GLTF file, which means that they will be automatically loaded from the file when loading the models. If you choose not to pack the textures into the GLTF file, textures will not be loaded automatically when the mesh is loaded. Instead, the `Mesh.TexturePath` property will populate with the relative path to the texture from the exported mesh file location.
 
 ## Object Properties
 
 ![Object properties panel](images/addon-object.png)
 _Tetra3D Object properties, available in the Object Properties section_
+
+#### Visible
+
+You can tweak visibility on a per-object basis by simply toggling the Visible checkbox.
 
 #### Bounds settings
 
@@ -40,14 +44,14 @@ To copy bounds settings to multiple objects, simply right-click on the property 
 
 Without the Tetra3D Blender add-on, properties can be set up in the vanilla Custom Properties section of Blender and are exported in GLTF files without issue. However, the flow to create and edit custom properties in Blender is a bit awkward, and it's not possible currently to copy custom properties across multiple objects. 
 
-This being the case, the Tetra3D add-on steps in to help fill this role - it allows you to easily add, delete, copy, reorder, and tweak game properties, as can be seen in the screenshot above. Game properties are added to the object's Tags() instance, just like vanilla custom properties.
+This being the case, the Tetra3D add-on steps in to help fill this role - it allows you to easily add, delete, copy, reorder, and tweak game properties, as can be seen in the screenshot above. Game properties are added to the object's *Tags instance, just like vanilla custom properties.
 
-There are currently a few different game property data types - Bool, Int, Float, String, and Object. The last type, Object, simply allows you to easily point to an object in a scene. 
+There are currently a few different game property data types - Bool, Int, Float, String, and Object. The last type, Object, simply allows you to easily point to an object in a scene. If no scene is specified in the scene dropdown menu, then the object dropdown menu can select from all objects in all available scenes.
 
 ![Object reference game property type](images/addon-object2.png)
 _The Object game property type, here shown pointing to the "Teleport B" object in the Scene named "Scene"_
 
-If no scene is specified, then the dropdown can select from all objects in all available scenes. When exporting, the Object game property type gets converted to a string, composed as follows: `SCENE_NAME:OBJECT_NAME` In this string, the first portion, `SCENE_NAME`, is the name of the scene referenced, while `OBJECT_NAME` is the name of the object referenced; the colon delineates these two names (and so, you would use `strings.Split()` to get the two portions).
+On export, the reference gets converted to a string, composed as follows: `SCENE_NAME:OBJECT_NAME`. In this string, the first portion, `SCENE_NAME`, is the name of the scene referenced, while `OBJECT_NAME` is the name of the object referenced. The colon delineates these two names (and so, you would use `strings.Split()` to get the two individual portions). If no scene is specified, then SCENE_NAME would be blank.
 
 ## Material Properties
 
