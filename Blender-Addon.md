@@ -94,3 +94,7 @@ _The two marker types; local pose markers on the left, and normal markers on the
 Markers are small indicators indicating when something should happen in an animation. There are two kinds of markers in Blender - local pose markers (which look like diamonds / Blender bones, and are local to the currently selected animation), and "normal", non-local markers (which persist across multiple animations and look like triangles). 
 
 _Local pose markers_, specifically, are supported by Tetra3D. Local markers that are placed within Blender Animations get exported by the Blender add-on to the corresponding `Tetra3d.Animation`. You can check the markers directly in `Animation.Markers`, or pass a callback function to `AnimationPlayer.OnMarkerTouch()` to be notified when a marker is touched in the process of playing back an animation.
+
+## Paths
+
+As of v0.8, Paths are supported in Tetra3D if the GLTF file is exported through the Tetra3D add-on. To actually use a Path, you would need a Path and a PathReader. A PathReader is an object that moves along a given path, going from the start to the finish depending on a percentage variable.
