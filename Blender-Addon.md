@@ -83,7 +83,45 @@ Root
       |__ B
 ```
 
-Linked objects from separate blend files are not yet supported.
+
+### Dependent Libraries
+
+Linking objects from separate blend files does work just fine, and doing so forms a hierarchy. When you link objects from a blend file into another and export the target blend file, The Tetra3D addon will export the necessary information to be able to properly instantiate the proper object later if given the necessary nodes (in the form of a **dependent library**). What this means is that when loading a GLTF file with objects from a linked blend file, it will require that a library be provided that has the linked objects.
+
+![Dependent libraries](images/dependent-libraries.png)
+
+As an example, let's say you have a `level1.blend` file, which contains your first game level. You also have a `player.blend` file, that contains your player character. You link (not append) your player from the `player.blend` file into your game levels - this way, changes you make to the player are automatically mirrored in any levels you export. You then export the `level1.blend` file to a `level1.gltf` file, and `player.blend` into a `player.gltf` file. 
+
+Now, since the player was linked into `level1.gltf` from the player.blend file, `level1.gltf` requires a dependent library, found at the path to the `player.blend` file, relative to the location of `level1.blend`. You would load the `player.gltf` file first, then pass a reference to it into the `GLTFLoadOptions` struct when loading the `level1.gltf` file, thusly:
+
+```go
+// Load the Player first - this becomes a Library, as usual.
+player, err := tetra3d.LoadGLTFFile("assets/gfx/player.gltf", nil)
+
+if err != nil {
+  panic(err)
+}
+
+// Create a GLTFLoadOptions struct...
+loadOptions := tetra3d.GLTFLoadOptions{}
+
+// Then pass the library as a reference.
+loadOptions.DependentLibraryResolver = func(blendPath string) *Library {
+  // For now, we simply return the player library, but the "right" way to do this
+  // would be to load all non-dependent Libraries first, store them, and then
+  // pass them as necessary to the higher-level Libraries.
+  return player
+}
+
+level1, err := tetra3d.LoadGLTFFile("assets/gfx/level1.gltf", loadOptions)
+
+if err != nil {
+  panic(err)
+}
+
+```
+
+A circular dependency loop (A depends on elements of B, which depends on elements from A) is not officially supported.
 
 ## Markers
 
