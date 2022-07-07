@@ -1,5 +1,9 @@
 (Note that this page assumes you're using Blender as your 3D modeler.)
 
+Materials in Tetra3D have a few properties and options available to them, both within Blender in the Material panel, as well as in-engine. 
+
+Each Material slot in Blender becomes an individual MeshPart and draw call in Tetra3D - in general, you want to limit these draw calls as it slows down rendering. However, Tetra3D has visual intersection only between draw calls, so a balance must be struck between efficiency and getting the visual look you want.
+
 ## Transparency
 
 ![Transparency demo](https://camo.githubusercontent.com/187031bbf0c7b88f38fab683ec08659e7f5b8240e5ebcf6777f7aab5ce4e1fc3/68747470733a2f2f692e696d6775722e636f6d2f3444684a6f6d432e6a7067)
@@ -12,15 +16,31 @@ Transparency is specified by using an opaque or transparent texture and toggling
 
 Transparency modes are loaded in from exported GLTF files, which comes from the Material's `Blend Mode` settings, either adjustable in the Tetra3D Material panel, or the Material's Settings panel.
 
-![Blender's Alpha Blend options](https://i.imgur.com/x3LXexw.png)
+![Tetra3D's Alpha Settings](https://user-images.githubusercontent.com/4733521/177864838-1352f78a-7671-422e-a4ec-3a57c8f78c71.png)
 
 - Tetra3D's Opaque is Blender's Opaque
 - Tetra3D's Transparent is Blender's Alpha Blend or Alpha Hash (they are the same in Tetra3D)
 - Tetra3D's Alpha Clip is Blender's Alpha Clip
 
+Lastly, by default, opaque materials are set to be `TransparencyModeAuto` in Tetra3D - this means that if an ordinarily opaque object turns transparent (i.e. its color's alpha component is less than 1), it will be pushed into the transparent sorting bin and render after all other objects, as though it were manually set to be transparent. This is done so that, for example, fading an object out actually makes it appear over other objects, rather than continuing to obscure things underneath it even though you should be able to see through it.
+
 ## Backface Culling
 
-By default, when importing a GLTF file into Tetra3D, each material's backface culling setting is exported, but is not loaded. This is because by default, Blender does not enable backface culling (as can be seen in the screenshot above). To enable this, simply set the `GLTFLoadOptions.LoadBackfaceCulling` bool; after which, the Backface Culling option in the Blender Material panel will influence the backface culling property of each material in Tetra3D.
+By default, Blender does not enable backface culling (as can be seen in the screenshot above). To fix this, simply set the backface culling option in the material to true. However, if this becomes a hassle, you can simply set all materials' backface culling property programmatically after loading the objects through GLTF.
+
+## Billboarding
+
+Billboarding is when an object constantly faces the camera. This technique was used frequently in retro games to reduce poly counts, or give the effect of a perfect sphere by using a flat circle for a texture, for example. Billboarding is implemented in Tetra3D as a setting on the material, indicating how the object should face the Camera. Tetra3D's built-in billboarding does not currently work with armature-animated objects.
+
+The three modes are Off, X/Z, and Full. Below are examples taken from the AnimatedTextures example:
+
+![billboarding](https://user-images.githubusercontent.com/4733521/177867269-d105d04d-8ffe-4d64-ab0a-0f08e4a3b12f.png)
+
+- Without Billboarding (left), the object doesn't face the camera.
+- In X/Z Billboarding (center), the object faces the camera horizontally, but doesn't tilt vertically.
+- In Full Billboarding (right), the object faces the camera on all axes.
+
+Note that for billboarding, the object is rotated assuming -Y in Blender (and +Z in OpenGL / Tetra3D) is forward.
 
 ## Tips
 
