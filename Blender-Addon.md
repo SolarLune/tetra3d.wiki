@@ -92,7 +92,7 @@ Linking objects from separate blend files does work just fine, and doing so form
 
 As an example, let's say you have a `level1.blend` file, which contains your first game level. You also have a `player.blend` file, that contains your player character. You link (not append) your player from the `player.blend` file into your game levels - this way, changes you make to the player are automatically mirrored in any levels you export. You then export the `level1.blend` file to a `level1.gltf` file, and `player.blend` into a `player.gltf` file. 
 
-Now, since the player was linked into `level1.gltf` from the player.blend file, `level1.gltf` requires a dependent library, found at the path to the `player.blend` file, relative to the location of `level1.blend`. You would load the `player.gltf` file first, then pass a reference to it into the `GLTFLoadOptions` struct when loading the `level1.gltf` file, thusly:
+Now, since the player was linked into `level1.gltf` from the player.blend file, `level1.gltf` requires a dependent library, found at the path to the `player.blend` file, relative to the location of `level1.blend`. You could load the `player.gltf` file first, then pass a reference to it into the `GLTFLoadOptions` struct when loading the `level1.gltf` file, thusly:
 
 ```go
 // Load the Player first - this becomes a Library, as usual.
@@ -126,6 +126,8 @@ if err != nil {
 }
 
 ```
+
+... Or as mentioned in the comment, modify the blendPath to refer to the exported GLTF file (assuming you place the blend file next to the GLTF export, which you generally should, as that's the only way a "master" library knows where its dependent libraries might be). 
 
 A circular dependency loop (A depends on elements of B, which depends on elements from A) is not officially supported.
 
