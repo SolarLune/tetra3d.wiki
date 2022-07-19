@@ -32,4 +32,4 @@ When you play an animation through an AnimationPlayer, by default it will overwr
 
 ## Markers
 
-To use markers in your animations to time events, you'll need to install the Tetra3D Blender add-on. See the wiki page on the [[Blender Add-on|Blender-Addon.md#Markers]].
+To use markers in your animations to time events, you'll need to install the Tetra3D Blender add-on. See the wiki page on the [[Blender Add-on|Blender-Addon#Markers]].
