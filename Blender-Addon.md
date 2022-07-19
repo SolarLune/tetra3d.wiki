@@ -86,7 +86,7 @@ Root
 
 ### Dependent Libraries
 
-Linking objects from separate blend files does work just fine, and doing so forms a hierarchy. When you link objects from a blend file into another and export the target blend file, The Tetra3D addon will export the necessary information to be able to properly instantiate the proper object later if given the necessary nodes (in the form of a **dependent library**). What this means is that when loading a GLTF file with objects from a linked blend file, it will require that a library be provided that has the linked objects.
+Linking objects from separate blend files does work just fine, and doing so forms a hierarchy. When you link objects from a blend file into another and export the target blend file, The Tetra3D addon will export the necessary information to be able to properly instantiate the object later if given the necessary source library. What this means is that when loading a GLTF file with objects from a linked blend file into Tetra3D, it will require that a library be provided that has the linked objects.
 
 ![Dependent libraries](images/dependent-libraries.png)
 
@@ -107,10 +107,16 @@ loadOptions := tetra3d.GLTFLoadOptions{}
 
 // Then pass the library as a reference.
 loadOptions.DependentLibraryResolver = func(blendPath string) *Library {
-  // For now, we simply return the player library, but the "right" way to do this
-  // would be to load all non-dependent Libraries first, store them, and then
-  // pass them as necessary to the higher-level Libraries.
+
+  // For now, we return the player library directly for simplicity and clarity. However, a
+  // right way to do this would be to wrap this entire process in a resource
+  // loading and retrieval function. If a library requires a dependant library,
+  // it could then alter the blendPath to refer to the exported GLTF file, and then
+  // call the resource retrieval function to either load or retrieve the library (if it has
+  // already been loaded).
+
   return player
+
 }
 
 level1, err := tetra3d.LoadGLTFFile("assets/gfx/level1.gltf", loadOptions)
