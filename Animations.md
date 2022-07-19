@@ -33,3 +33,11 @@ When you play an animation through an AnimationPlayer, by default it will overwr
 ## Markers
 
 To use markers in your animations to time events, you'll need to install the Tetra3D Blender add-on. See the wiki page on the [[Blender Add-on|Blender-Addon#Markers]].
+
+![Markers](images/markers.png)
+
+_The two marker types; local pose markers on the left, and normal markers on the right_
+
+Markers are small indicators indicating when something should happen in an animation. There are two kinds of markers in Blender - local pose markers (which look like diamonds / Blender bones, and are local to the currently selected animation), and "normal", non-local markers (which persist across multiple animations and look like triangles). 
+
+_Local pose markers_, specifically, are supported by Tetra3D. Local markers that are placed within Blender Animations get exported by the Blender add-on to the corresponding `Tetra3d.Animation`. You can check the markers directly in `Animation.Markers`, or pass a callback function to `AnimationPlayer.OnMarkerTouch()` to be notified when a marker is touched in the process of playing back an animation.

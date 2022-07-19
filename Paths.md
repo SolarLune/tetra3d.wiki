@@ -1,0 +1,5 @@
+As of v0.8, Paths are supported in Tetra3D if the GLTF file is exported through the Tetra3D add-on. 
+
+To actually use a Path, you would need a Path and a PathFollower. A PathFollower is an object that moves along a given path, going from the start to the finish progressively. You can advance this object along the path either by percentage (i.e. move the PathFollower 10% of the way along), or by distance (i.e. move the PathReader 1 unit along, which is usually more useful). Once the PathFollower is finished moving along the Path, you can have it stop, restart on the Path, or ping-pong (reverse) by changing PathFollower's `FinishMode` property. 
+
+To make a Path closed, you can toggle it either in code in the Path's `Closed` property, or in Blender (specify "Cyclic" in the Active Spline section of the Object Data properties panel, or if it isn't there, press `Alt+C` / toggle the cyclic property on the active spline in edit mode).

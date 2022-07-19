@@ -53,7 +53,7 @@ Flush() - (Using some common Material setup)
 
 While not as fast as static merging, dynamic batching is very good for saving time if you have a lot of models that you want to render with a single texture and material setup while maintaining their dynamic nature (i.e. they can move around individually, they can be animated individually, and so on). Note, though, that there are restrictions to dynamic batching:
 
-1) Dynamically batched Models can't have individual material / object properties (like object color, texture, material blend mode, or texture filtering mode). Vertex colors still work for fading individual triangles / a dynamically batched Model, though.
+1) Dynamically batched Models can't have individual material / object properties (like object color, texture, material blend mode, or texture filtering mode). Vertex colors still work for coloring triangles in a batched Model, though.
 
 2) Dynamically batched objects all count up to a single vertex count, so we can't have more than the max number of vertices after batching all objects together into a single Model (which at this stage is 65535 vertices, or 21845 triangles).
 
@@ -61,4 +61,4 @@ While not as fast as static merging, dynamic batching is very good for saving ti
 
 4) Because we're batching together dynamically batched objects, they can't write to the depth texture individually. This means dynamically batched objects cannot visually intersect with one another - they simply draw behind or in front of one another, and so are sorted according to their objects' depths in comparison to the camera.
 
-5) Dynamically batched Models all share the same singular texture and all MeshParts of batched Models will render when a Model is batched.
+5) Dynamically batched Models all share the same singular texture and all MeshParts of batched Models will render when a Model is batched (so you can't select which MeshParts of a batched Model will render under a specific batching Model).
