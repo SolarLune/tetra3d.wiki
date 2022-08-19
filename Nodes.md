@@ -5,9 +5,17 @@ There are, currently, a few different kinds of Nodes in Tetra3D:
 1. Model, which is an individual, visual instance of a Mesh. This places a 3D model in the scene at a specific location.
 2. Camera, which is how the scene is viewed. They aren't visible in the game world (understandably), and do not _need_ to be in the scene graph to be used (since their presence in the graph wouldn't influence what they can see, unless they are themselves children of another Node.
 3. BoundingObjects, which is a category of Node designed for collision / intersection testing. There are four BoundingObject Nodes: `BoundingAABB`, `BoundingSphere`, `BoundingCapsule`, and `BoundingTriangles`.
-4. Lights, which is a category of Node specifically for lighting objects. These include `PointLights`, `DirectionalLights`, and `AmbientLights`.
-5. Paths, which is a Node specifically created to allow an object to follow a Path in-game.
-6. Node, which is essentially an empty node object, and is the "base" implementation of Nodes. The other nodes all embed the base `Node` struct, so they all have similar functions. An empty in a GLTF file, when imported, becomes a Node. 
+4. Lights, which is a category of Node specifically for lighting objects. These include `PointLights`, `DirectionalLights`, `CubeLights`, and `AmbientLights`.
+5. Paths, which is a Node specifically created to allow an object to follow a movement path in-game.
+6. Node, which is essentially an empty node object, and is the "base" implementation of Nodes. An empty in a GLTF file, when imported, becomes a Node. 
+
+Internally, `tetra3d.INode` is an interface that defines functions Nodes need to have (position, scaling, rotation, parenting, etc), while actual node objects implement this interface either directly or by embedding `Node`:
+
+```go
+player := scene.Root.Get("level1/player")       // Just an INode
+playerModel := player.(*tetra3d.Model)          // We know it's a Model, specifically, so we can cast it
+playerModel.Color.Set(1, 0, 0, 1)               // Set the Model's color
+```
 
 Every Scene has a `Root` node, which is the starting point. To see a Model, or to be able to tell that a Node exists within the Scene, you'll need to add it to the Scene's Root node (or one of its children) using the `AddChildren()` function: 
 
@@ -21,17 +29,10 @@ scene.Root.RemoveChildren(player)
 
 You can also use a Node's `Unparent()` function for the same result.
 
-Internally, `tetra3d.INode` is an interface that defines functions Nodes need to have (position, scaling, rotation, parenting, etc), while actual node objects implement this interface:
-
-```go
-player := scene.Root.Get("level1/player")       // Just an INode
-playerModel := player.(*tetra3d.Model)          // We know it's a Model, specifically, so we can cast it
-playerModel.Color.Set(1, 0, 0, 1)               // Set the Model's color
-```
 
 ### Cloning Nodes
 
-Nodes can be cloned using `Node.Clone()`. This returns a deep copy of the Node, allowing you to freely place the copy in another location in the scene hierarchy, or copy a node from a source scene / library to another scene. Similarly, Scenes should be Cloned if you want to edit their contents while being able to return to their original state or re-clone them to "restart" a given scene.
+Nodes can be cloned using `Node.Clone()`. This returns a deep copy of the Node, allowing you to freely change and place the copy in another location in the scene hierarchy, or copy a node from a source scene / library to another scene. Most resources have such a `Clone()` function allowing you to clone them easily. For example, Scenes should also be Cloned if you want to edit their contents while being able to return to their original state or re-clone them to "restart" a given scene.
 
 ## Finding a Node
 
@@ -51,13 +52,13 @@ A Node path is a string that identifies a Node's position in the scene hierarchy
 
 The Player's node path would be `Level1/HouseB/Player` (the Root node is omitted from the path). You can get a Node's path by calling `Node.Path()`, and can find a Node using a node path string by using `Node.Get(path)`. The Node's path is also visible in Blender when an object is selected in the Tetra3D Object Properties panel.
 
-While you can use `Node.Get()` to get a Node using a path, note that `Node.Get(path)` is relative to the starting Node. So, for example, assuming you had a reference to the Player's node, `player.Get("Level1/HouseB/Player")` wouldn't work.
+While you can use `Node.Get()` to get a Node using a path, note that `Node.Get(path)` is relative to the starting Node. So, for example, assuming you had a reference to the Player's node, `player.Get("Level1/HouseB")` wouldn't work.
 
 Node paths also can "go up one component" using the relative parent notation, "..". In the above example, if you were to want to get the `HouseA` node from the `Player` node, you could do so with `player.Get("../../HouseA")`.
 
 ### Searching a Node Tree
 
-You can also search a tree of Nodes for one (or more) specific Nodes using a `NodeFilter`. The `NodeFilter` is a slice of INodes, indication a selection of Nodes that fulfill one or more requirements. To get a `NodeFilter`, you would generally start with the "base" node, call either `Node.Children()` or `Node.ChildrenRecursive()`, and then filter out the nodes you want using the `NodeFilter`'s filtering functions, as follows:
+The second way to easily find a node is by searching for it. You can search a tree of Nodes for one (or more) specific Nodes using a `NodeFilter`. The `NodeFilter` is a slice of INodes, indication a selection of Nodes that fulfill one or more requirements. To get a `NodeFilter`, you would generally start with the "base" node, call either `Node.Children()` or `Node.ChildrenRecursive()`, and then filter out the nodes you want using the `NodeFilter`'s filtering functions, as follows:
 
 ```go
 root := gameScene.Root
@@ -69,27 +70,30 @@ kids := root.ChildrenRecursive().ByTags("kid")
 trainers := kids.ByType(tetra3d.NodeTypeNode).ByTags("trainer")
 
 // NodeFilter.ByFunc() allows you to use a function to filter out a Node as well.
-newbs := trainers.ByFunc(func(node INode) bool { return node.Tags().Has("age") && node.Tags().GetAsInt("age") <= 10} )
+newbs := trainers.ByFunc(func(node INode) bool { 
+    tags := node.Tags() 
+    return tags.GetAsInt("age") <= 10
+}
 
 ```
 
 ## Tags
 
-A Tags object is essentially a map of string keys to `interface{}` values. Each Node has a Tags object, allowing you to easily get Nodes by these tags. For example, if you were to make a bomb that explodes and destroys objects around it, you could assign a `damageable` tag (with whatever value you wanted) to all Nodes that are damageable, and then get all nodes in the Scene with the tag:
+A Node's `Tags` object is essentially a map of string keys to `interface{}` values, which can hold any type. Each Node has a Tags object, allowing you to easily get Nodes by these tags. For example, if you were to make a bomb that explodes and destroys objects around it, you could assign a `damageable` tag (with whatever value you wanted) to all Nodes that are damageable, and then get all nodes in the Scene with the tag:
 
 ```go
-damageable := scene.Root.FindByTags("damageable") // Returns []INode
+damageable := scene.Root.ChildrenRecursive().ByTags("damageable") // Returns []INode
 ```
 
 ## Types
 
-Each Node has a Type() function, which returns the Node's NodeType. A NodeType is just a string, but it represents the Node's type and can be used to determine if a Node "extends" another node type. As an example, you can determine if a node is a point light:
+Each Node has a Type() function, which returns the Node's `NodeType`. A NodeType is just a string, but it represents the Node's type and can be used to determine if a Node "extends" another node type. As an example, you can determine if a node is a point light:
 
 ```go
-isPoint := point.Type().Is(tetra3d.NodeTypePointLight)
+isPoint := point.Type().Is(tetra3d.NodeTypePointLight) // Returns true if point is a point light
 ```
 
-`Is()` returns true if the type is more generic, but not if it's more specific or of a different type:
+`NodeType.Is(baseType NodeType)` returns true if the type is more generic, but not if it's more specific or of a different type:
 
 ```go
 pType := scene.Root.Get("PointLight").Type() // Let's assume "PointLight" is a point light node
@@ -103,10 +107,16 @@ fmt.Println(pType.Is(tetra3d.NodeTypeNode))             // prints "true" - a Poi
 fmt.Println(pType.Is(tetra3d.NodeTypeDirectionalLight)) // prints "false" - a Point Light is NOT a Directional Light
 ```
 
-You can use the type to search for Nodes as well.
+You can use the type to search for Nodes as well:
 
 ```go
-lights := scene.Root.FindByType(tetra3d.NodeTypeLight) // Returns a []INode, all of which should be any kind of lights
+lights := scene.Root.ChildrenRecursive.ByType(tetra3d.NodeTypeLight) // Returns a []INode, which should contain only light INodes
+```
+
+Though there are also functions to easily filter out Lights, Models, and BoundingObjects from `NodeFilter`:
+
+```go
+onlyModels := scene.Root.ChildrenRecursive().Models() // Returns a []*Model
 ```
 
 The type hierarchy is as follows:
@@ -129,10 +139,12 @@ NodeTypeNode
      |         |--- NodeTypeBoundingSphere
      |
      |--- NodeTypeLight
-     |         |
-     |         |--- NodeTypeAmbientLight
-     |         |
-     |         |--- NodeTypePointLight
-     |         |
-     |         |--- NodeTypeDirectionalLight
+               |
+               |--- NodeTypeAmbientLight
+               |
+               |--- NodeTypePointLight
+               |
+               |--- NodeTypeDirectionalLight
+               |
+               |--- NodeTypeCubeLight
 ```

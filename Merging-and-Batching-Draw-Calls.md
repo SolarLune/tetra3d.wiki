@@ -51,14 +51,16 @@ Object C:
 Flush() - (Using some common Material setup)
 ```
 
-While not as fast as static merging, dynamic batching is very good for saving time if you have a lot of models that you want to render with a single texture and material setup while maintaining their dynamic nature (i.e. they can move around individually, they can be animated individually, and so on). Note, though, that there are restrictions to dynamic batching:
+While not as fast as static merging, dynamic batching is very good for saving time if you have a lot of models that you want to render with a unified material setup while maintaining their dynamic nature (i.e. they can move around individually, they can be animated individually, and so on). 
 
-1) Dynamically batched Models can't have individual material / object properties (like object color, texture, material blend mode, or texture filtering mode). Vertex colors still work for coloring triangles in a batched Model, though.
+Note, though, that there are restrictions to dynamic batching:
+
+1) Dynamically batched Models can't have individual material properties (like individual textures, material blending modes, or texture filtering modes). Object and vertex colors still work for coloring triangles in a batched Model, though.
 
 2) Dynamically batched objects all count up to a single vertex count, so we can't have more than the max number of vertices after batching all objects together into a single Model (which at this stage is 65535 vertices, or 21845 triangles).
 
-3) Dynamically batched objects render using the batching object's first meshpart's material for rendering. This is to make it predictable as to how all batched objects appear at all times.
+3) Dynamically batched objects render using whatever meshpart was originally linked when rendering. This is to make it predictable as to how all batched objects appear at all times.
 
 4) Because we're batching together dynamically batched objects, they can't write to the depth texture individually. This means dynamically batched objects cannot visually intersect with one another - they simply draw behind or in front of one another, and so are sorted according to their objects' depths in comparison to the camera.
 
-5) Dynamically batched Models all share the same singular texture and all MeshParts of batched Models will render when a Model is batched (so you can't select which MeshParts of a batched Model will render under a specific batching Model).
+5) All MeshParts of batched Models will render when a Model is batched.
