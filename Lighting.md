@@ -42,6 +42,10 @@ In Blender's Eevee renderer, each scene's ambient lighting is, by default, affec
 
 In the above screenshot, in Blender, the world settings are set to have a 0.5 strength red tint, so in Tetra3D, this becomes a 0.5 strength red ambient light, raising the dark level in an attempt to match. While this isn't as accurate as Blender's lighting solution, of course, it's enough to allow you to tweak your lighting to suit a given mood.
 
+## LightGroups
+
+A LightGroup is a selection of Lights that you can specify to control which lights influence which Models. This can be very useful to exercise greater control over lighting and spaces, as only the lights in the LightGroup influence the Model. You could, for example, create a variety of LightGroups and then assign them to Models depending on their location or proximity to specific Lights. You can specify the lights that compose the group either on creation of the LightGroup, or add them in later. See the lightgroups example for more information.
+
 ## Baking
 
 Both lighting and some primitive ambient occlusion can be baked to vertex colors in Tetra3D by using `Model.BakeLighting()` and `Model.BakeAO()`, respectively. These options bake to a vertex color channel in the Model's mesh, meaning that other Models that share that same Mesh will have the same lighting or ambient occlusion. Inter-object ambient occlusion is also supported, though it is also relatively primitive. Also note that ambient occlusion is currently relatively slow when baking.
