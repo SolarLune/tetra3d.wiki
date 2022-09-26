@@ -44,6 +44,6 @@ In the above screenshot, in Blender, the world settings are set to have a 0.5 st
 
 ## Baking
 
-Both lighting and some primitive ambient occlusion can be baked to vertex colors in Tetra3D by using `Model.BakeLighting()` and `Model.BakeAO()`, respectively. These options bake to a vertex color channel in the Model's mesh, meaning that other Models that share that same Mesh will have the same lighting or ambient occlusion. Inter-object ambient occlusion is also supported, though it is also relatively primitive.
+Both lighting and some primitive ambient occlusion can be baked to vertex colors in Tetra3D by using `Model.BakeLighting()` and `Model.BakeAO()`, respectively. These options bake to a vertex color channel in the Model's mesh, meaning that other Models that share that same Mesh will have the same lighting or ambient occlusion. Inter-object ambient occlusion is also supported, though it is also relatively primitive. Also note that ambient occlusion is currently relatively slow when baking.
  
 To see an example of this, reference the `Baking` example.

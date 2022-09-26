@@ -20,7 +20,7 @@ By enabling the Export on Save checkbox, your blend file will export to the file
 
 You can change the filepath and file format to export the data in, as well (note that Tetra3D doesn't properly support the GLTF + bin option). If you leave the filepath blank, it will use the same filepath and filename as the current .blend file. Otherwise, it will expect a full filepath. You can change whether cameras and lights export along-side the data, as well.
 
-You can also choose to pack the textures into the GLTF file, which means that they will be automatically loaded from the file when loading the models. If you choose not to pack the textures into the GLTF file, textures will not be loaded automatically when the mesh is loaded. Instead, the `Mesh.TexturePath` property will populate with the relative path to the texture from the exported mesh file location.
+You can also choose to pack the textures into the GLTF file, which means that they will be automatically loaded from the file when loading the models. If you choose not to pack the textures into the GLTF file, textures will not be loaded automatically when the mesh is loaded. Instead, the `Material.TexturePath` property will populate with the relative path to the texture from the exported mesh file location.
 
 ## Collections
 
@@ -65,9 +65,10 @@ loadOptions := tetra3d.GLTFLoadOptions{}
 // Then pass the library as a reference.
 loadOptions.DependentLibraryResolver = func(blendPath string) *Library {
 
-  // For now, we return the player library directly for simplicity and clarity. However, a
+  // For now, we return the player library directly for simplicity and clarity, and
+  // because we know that the player library is the only dependent library. However, one
   // right way to do this would be to wrap this entire process in a resource
-  // loading and retrieval function. If a library requires a dependant library,
+  // loading and retrieval system (effectively a map). If a library requires a dependant library,
   // it could then alter the blendPath to refer to the exported GLTF file, and then
   // call the resource retrieval function to either load or retrieve the library (if it has
   // already been loaded).
@@ -84,6 +85,6 @@ if err != nil {
 
 ```
 
-... Or as mentioned in the comment, modify the blendPath to refer to the exported GLTF file (assuming you place the blend file next to the GLTF export, which you generally should, as that's the only way a "master" library knows where its dependent libraries might be). 
+... Or as mentioned in the comment, modify the blendPath to refer to the exported GLTF file (assuming you place the blend file next to the GLTF export and name them the same, which you generally should, as that's the only way a "master" library could reliably know where its dependent libraries might be).
 
-A circular dependency loop (A depends on elements of B, which depends on elements from A) is not officially supported.
+A circular dependency loop (A depends on elements of B, which depends on elements from A) is not supported.

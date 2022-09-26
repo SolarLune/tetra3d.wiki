@@ -9,11 +9,13 @@ NOTE: Currently, AABB > Triangles and Triangles > Triangles collisions are buggy
 
 ## Checking for collisions
 
-To check for collisions, you simply call `BoundingObject.Colliding(otherBounds)` to see if an object is intersecting with another. You can also get more detail with `BoundingObject.Collision(otherBounds)`, which returns a `Collision` struct. 
+To check for collisions, you simply call `BoundingObject.Colliding(otherBounds)` to see if an object is intersecting with another. You can also get more detail with `BoundingObject.Collision(otherBounds)`, which returns a `Collision` struct.
 
 A Collision is the result of at least one intersection between two BoundingObjects. Each Intersection struct contains information regarding an intersection between the two Bounds objects, like the contact point, the collision normal, the slope, and the MTV (or minimum translation vector). You can use the MTV to easily move the intersecting object away from the other object. You can also get a few averaged values from the `Collision` struct itself.
 
-You can also check against multiple objects at the same time using `BoundingObject.CollisionTest()` or `BoundingObject.CollisionTestVec()`. Both of these functions allow you to also check for a collision if a BoundingObject were to move in a specific direction. This can be very useful if you want to check for an object in a specific direction, for example (i.e. check downwards for a floor in a platform game).
+You can also check against multiple objects at the same time using `BoundingObject.CollisionTest()` or `BoundingObject.CollisionTestVec()` - these functions allow you to supply multiple Nodes to test against. Both of these functions allow you to also check for a collision if a BoundingObject were to move in a specific direction. This can be very useful if you want to check for an object in a specific direction, for example (i.e. check downwards for a floor in a platform game). 
+
+When you pass a Node to these functions, they will test both the Nodes themselves (if BoundingObjects), as well as all of their children / grandchildren, recursively. This means you can test, for example, a Model for collision (as Tetra3D will test its BoundingObject children in this case), or compose a complex shape out of smaller individual BoundingObjects. Of course, if you want to be more specific, then you can just test the BoundingObjects specifically.
 
 While not currently implemented yet, ray testing would also be very useful to add and is on the todo list.
 
@@ -37,6 +39,6 @@ By default, the Broadphase grid is broken up into large squares, each of which a
 
 You can customize this, though - if you have, for example, a rather large triangle mesh with relatively few triangles, you might desire a coarser broadphase grid, perhaps one where each cell covers 100 Blender Units, rather than just 20. Having a larger grid would allow you to check a small number of triangles while also not checking a huge number of cubes in the broadphase. 
 
-To customize the broadphase settings, you can alter the broadphase grid's cell size, either in code with `BoundingTriangles.Broadphase.Resize()` (which takes both the desired cell size), or in Blender, by checking the "Custom Broadphase Size" checkbox next to the bounds dropdown and then customizing the grid's cell size. You can turn off the broadphase checks by resizing the broadphase using 0 for both values, or calling `BoundingTriangles.DisableBroadphase()`.
+To customize the broadphase settings, you can alter the broadphase grid's cell size, either in code with `BoundingTriangles.Broadphase.Resize()` (which takes both the desired cell size), or in Blender, by checking the "Custom Broadphase Size" checkbox next to the bounds dropdown and then customizing the grid's cell size. You can turn off the broadphase checks by setting the broadphase size to 0, or calling `BoundingTriangles.DisableBroadphase()`.
 
 ![Custom broadphase setting](images/custom-broadphase.png)

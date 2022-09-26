@@ -30,6 +30,8 @@ Lastly, by default, opaque materials are set to be `TransparencyModeAuto` in Tet
 
 By default, Blender does not enable backface culling (as can be seen in the screenshot above). To fix this, simply set the backface culling option in the material to true. However, if this becomes a hassle, you can simply set all materials' backface culling property programmatically after loading the objects through GLTF.
 
+(Also note that flipping sprites in-game by using negative scale is supported, but requires that Backface Culling be set to false on the sprite's materials as the face normals aren't altered.)
+
 ## Composite Mode
 
 Materials can have custom composition modes, enabling you to change how they render to the scene. By default, materials will render to the scene and overwrite anything underneath with their own color and alpha values. With additive composition, materials will add their color on top of what was previously there. With clear composition, objects will "cut out" whatever was previously there, enabling you to see through the scene onto whatever is rendered underneath, before the camera was cleared and began rendering.

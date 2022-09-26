@@ -1,4 +1,4 @@
-Nodes are the basic building block of the Scene in Tetra3D. Nodes can serve a spatial purpose (as children inherit their parents' transforms) and a hierarchical purpose (informing which nodes are related hierarchically). In this way, Tetra3d's node system is similar to how [Godot](godotengine.org) does its node-based scenegraph. 
+Nodes are the basic building block of the Scene in Tetra3D. Nodes can serve a spatial purpose (as children inherit their parents' spatial transforms (which are 4x4 matrices that tell the 3D renderer where and how an object is positioned)) and a hierarchical purpose (informing us as to which nodes are related through parenthood). In this way, Tetra3d's node system is similar to how [Godot](godotengine.org) does its node-based scenegraph. 
 
 There are, currently, a few different kinds of Nodes in Tetra3D:
 
@@ -8,6 +8,7 @@ There are, currently, a few different kinds of Nodes in Tetra3D:
 4. Lights, which is a category of Node specifically for lighting objects. These include `PointLights`, `DirectionalLights`, `CubeLights`, and `AmbientLights`.
 5. Paths, which is a Node specifically created to allow an object to follow a movement path in-game.
 6. Node, which is essentially an empty node object, and is the "base" implementation of Nodes. An empty in a GLTF file, when imported, becomes a Node. 
+7. Grids, which is a network of points and connections between these points. You can use grids to pathfind from one point to another, as an example.
 
 Internally, `tetra3d.INode` is an interface that defines functions Nodes need to have (position, scaling, rotation, parenting, etc), while actual node objects implement this interface either directly or by embedding `Node`:
 
@@ -27,12 +28,22 @@ To remove it from the scene, you can use the root node's `RemoveChildren()` func
 scene.Root.RemoveChildren(player)
 ```
 
-You can also use a Node's `Unparent()` function for the same result.
+You can also use a Node's `Unparent()` function for the same result. Simply dropping all references to a Node should allow Go's garbage collector to collect the object eventually, meaning this is a safe way to "delete" or "destroy" a Node.
 
+
+### World vs. Local Positioning
+
+Nodes in Tetra3D can be positioned, scaled, and rotated using **world** (absolute) or **local** (relative) positioning. The difference is fairly simple - when using world coordinates, you're setting whichever attribute of the Node in absolute, world space. However, when using local coordinates, you're setting the attribute of the Node in relative space, using the properties of the Node's parents, up through the Node's hierarchy.
+
+For example, let's say a Player model was parented to a Level model, and the Level model were at world position {2, 1, 0}. If you called `Player.SetWorldPosition(1, 1, 1)`, then the Player would be at that exact final location - {1, 1, 1}. However, if you called `Player.SetLocalPosition(1, 1, 1)`, then the Player would be at {1, 1, 1} _relative to the Level model_, making its final position {3, 2, 1}, instead.
+
+Getting and setting local properties is, overall, faster than doing so with world coordinates.
 
 ### Cloning Nodes
 
-Nodes can be cloned using `Node.Clone()`. This returns a deep copy of the Node, allowing you to freely change and place the copy in another location in the scene hierarchy, or copy a node from a source scene / library to another scene. Most resources have such a `Clone()` function allowing you to clone them easily. For example, Scenes should also be Cloned if you want to edit their contents while being able to return to their original state or re-clone them to "restart" a given scene.
+Nodes can be cloned using `Node.Clone()`. This returns a deep copy of the Node, allowing you to freely change and place the copy in another location in the scene hierarchy, or copy a node from a source scene / library to another scene. 
+
+Most resources have such a `Clone()` function allowing you to clone them easily. For example, Scenes should also be Cloned if you want to edit their contents while being able to return to their original state by cloning them again to "restart" a given scene.
 
 ## Finding a Node
 
@@ -58,7 +69,7 @@ Node paths also can "go up one component" using the relative parent notation, ".
 
 ### Searching a Node Tree
 
-The second way to easily find a node is by searching for it. You can search a tree of Nodes for one (or more) specific Nodes using a `NodeFilter`. The `NodeFilter` is a slice of INodes, indication a selection of Nodes that fulfill one or more requirements. To get a `NodeFilter`, you would generally start with the "base" node, call either `Node.Children()` or `Node.ChildrenRecursive()`, and then filter out the nodes you want using the `NodeFilter`'s filtering functions, as follows:
+The second way to easily find a node is by searching for it. You can search a tree of Nodes for one (or more) specific Nodes using a `NodeFilter`. The `NodeFilter` is a slice of INodes, indication a selection of Nodes that fulfill one or more requirements. To get a `NodeFilter`, you would start with the top-level node, call either `Node.Children()` or `Node.ChildrenRecursive()`, and then filter out the nodes you want using the `NodeFilter`'s filtering functions, as follows:
 
 ```go
 root := gameScene.Root
@@ -128,7 +139,7 @@ NodeTypeNode
      |
      |--- NodeTypeCamera
      |
-     |--- NodeTypeBounding
+     |--- NodeTypeBoundingObject
      |         |
      |         |--- NodeTypeBoundingAABB
      |         |
@@ -139,12 +150,18 @@ NodeTypeNode
      |         |--- NodeTypeBoundingSphere
      |
      |--- NodeTypeLight
-               |
-               |--- NodeTypeAmbientLight
-               |
-               |--- NodeTypePointLight
-               |
-               |--- NodeTypeDirectionalLight
-               |
-               |--- NodeTypeCubeLight
+     |         |
+     |         |--- NodeTypeAmbientLight
+     |         |
+     |         |--- NodeTypePointLight
+     |         |
+     |         |--- NodeTypeDirectionalLight
+     |         |
+     |         |--- NodeTypeCubeLight
+     |
+     |--- NodeTypeGrid
+     |
+     |--- NodeTypeGridPoint
+     |
+     |--- NodeTypePath
 ```
