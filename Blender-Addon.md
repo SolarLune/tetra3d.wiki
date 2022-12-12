@@ -6,9 +6,9 @@ To install the Tetra3D add-on, you simply download the .py file from the most-re
 
 Choose "Install" from the top-right, and select the `tetra3d.py` file you downloaded. Enable it by checking its checkbox at the right-hand side of the Tetra3D entry. That will complete the process.
 
-Adding the Tetra3D add-on to Blender will give you  a few new Tetra3D panels - one in the Render Properties section (where the Camera icon is), one in the Object Properties section (where the Object icon [which looks like a "selected" square] is), and one in the Material Properties section.
+Adding the Tetra3D add-on to Blender will give you  a few new Tetra3D panels - one in the Render Properties section (where the Camera icon is), one in the Object Properties section (where the Object icon [which looks like a "selected" square] is), one in the World Settings section (where the globe icon appears), and one in the Material Properties section.
 
-## Renderer Properties
+## Render Properties
 
 ![Export options](images/addon-export.png)
 
@@ -22,25 +22,29 @@ You can change the filepath and file format to export the data in, as well (note
 
 You can also choose to pack the textures into the GLTF file, which means that they will be automatically loaded from the file when loading the models. If you choose not to pack the textures into the GLTF file, textures will not be loaded automatically when the mesh is loaded. Instead, the `Material.TexturePath` property will populate with the relative path to the texture from the exported mesh file location.
 
+## World Properties
+
+Clear color and fog settings can be altered in the World Properties section. When fog is enabled, you can change the fog's color, and the range that the fog becomes active (ranging from 0, the near plane for the camera, to 1, or the far plane for the camera). Transparent fog has no color, and instead simply fades the objects out the further out from the camera they appear. Transparent fog also has optional bayer matrix dithering, which can be altered using the Dithered Transparency Size spinner; a transparency size of 0 disables the dithering.
+
 ## Collections / Groups
 
 Collections, or groups, are also handled correctly, thanks to the add-on; this means that Blender Collections can be used similarly to prefabs or scene instances in other engines. Essentially, you create a collection of various objects that you want to instantiate multiple times, and then create and place a Collection Instance for each of those objects. Editing the original edits all of the clones, of course. The collection instance objects become Nodes, and the objects that compose the Collection are instantiated and parented to that Node. 
 
-So, for example, if you have a collection named "Group" that is comprised of two objects, A and B, and place two instances of it in your scene on export, you would end up with a hierarchy like this in-game:
+So, for example, if you have a collection named `Foliage` that is comprised of two objects, `Tree` and `Bush`, and place two instances of it in your scene in Blender, you would end up with a hierarchy like this when loaded into Tetra3D:
 
 ```
 Root
   |
-  |_ Group
-  |   |__ A
-  |   |__ B
+  |_ Foliage
+  |   |__ Tree
+  |   |__ Bush
   |
-  |_ Group.001
-      |__ A
-      |__ B
+  |_ Foliage.001
+      |__ Tree
+      |__ Bush
 ```
 
-In the above example, both A's and both B's share the same mesh data, but are individual Models that can be altered and positioned at will.
+In the above example, both Trees and Bushes share the same mesh data, but are individual Models that can be altered and positioned at will.
 
 ___
 
@@ -50,13 +54,13 @@ This being the case, when you save and export your scene afterwards, the object 
 
 ### Dependent Libraries
 
-Linking objects from separate blend files does work just fine, and doing so forms a hierarchy. When you link objects from a blend file into another and export the target blend file, The Tetra3D addon will export the necessary information to be able to properly instantiate the object later if given the necessary source library. What this means is that when loading a GLTF file with objects from a linked blend file into Tetra3D, it will require that a library be provided that has the linked objects.
+Linking objects from separate blend files works just fine, and doing so forms a hierarchy. When you link objects from a blend file into another and export the target blend file, The Tetra3D addon will export the necessary information to be able to properly instantiate the object later if given the necessary source library. What this means is that when loading a GLTF file with objects from a linked blend file into Tetra3D, it will require that a library be provided that has the linked objects.
 
 ![Dependent libraries](images/dependent-libraries.png)
 
-As an example, let's say you have a `level1.blend` file, which contains your first game level. You also have a `player.blend` file, that contains your player character. You link (not append) your player from the `player.blend` file into your game levels - this way, changes you make to the player are automatically mirrored in any levels you export. You then export the `level1.blend` file to a `level1.gltf` file, and `player.blend` into a `player.gltf` file. 
+As an example, let's say you have a `level1.blend` file, which contains your first game level. You also have a `player.blend` file, that contains your player character. You link (not append) your player from the `player.blend` file into your game levels - this way, changes you make to the player are automatically mirrored in any levels you import the Player character into. You then export the `level1.blend` file to a `level1.gltf` file, and `player.blend` into a `player.gltf` file, in the same folder.
 
-Now, since the player was linked into `level1.gltf` from the player.blend file, `level1.gltf` requires a dependent library, found at the path to the `player.blend` file, relative to the location of `level1.blend`. You could load the `player.gltf` file first, then pass a reference to it into the `GLTFLoadOptions` struct when loading the `level1.gltf` file, thusly:
+Now, since the player was linked into `level1.gltf` from the player.blend file, loading the `level1.gltf` file in Tetra3D requires a dependent library for the Player character. It would be found at the path to the `player.blend` file, relative to the location of `level1.blend`. Just for the sake of this example, you could load the `player.gltf` file first, then pass a reference to it into the `GLTFLoadOptions` struct when loading the `level1.gltf` file, thusly:
 
 ```go
 // Load the Player first - this becomes a Library, as usual.
@@ -72,18 +76,27 @@ loadOptions := tetra3d.GLTFLoadOptions{}
 // Then pass the library as a reference.
 loadOptions.DependentLibraryResolver = func(blendPath string) *Library {
 
-  // For now, we return the player library directly for simplicity and clarity, and
-  // because we know that the player library is the only dependent library. However, one
-  // right way to do this would be to wrap this entire process in a resource
-  // loading and retrieval system (effectively a map). If a library requires a dependant library,
-  // it could then alter the blendPath to refer to the exported GLTF file, and then
-  // call the resource retrieval function to either load or retrieve the library (if it has
-  // already been loaded).
+  /*
+  The DependentLibraryResolver is a function that takes a path string, pointing to 
+  a .blend file, and returns a *Library reference. In this example, blendPath would be
+  "player.blend".
+
+  For this simple example, we return the player library directly for simplicity and clarity, and
+  because we know that the player library is the only dependent library in this example. 
+  However, this is rather inflexible. 
+  
+  One better way to do this would be to wrap this entire process in a resource loading and
+  retrieval system (effectively a map).If a library requires a dependant library, it could then 
+  alter the blendPath to refer to the exported GLTF file and then call the resource retrieval
+  function to either load or retrieve the library (if it has already been loaded).
+  */
 
   return player
 
 }
 
+// Now when we load the level, the player will be cloned from the loaded player dependent library 
+// and placed where he appears in Blender. Amazing!
 level1, err := tetra3d.LoadGLTFFile("assets/gfx/level1.gltf", loadOptions)
 
 if err != nil {
