@@ -1,25 +1,25 @@
 ## Draw Calls
 
-A draw call is when Tetra3D sends triangle data to the GPU to render. This happens for each renderable portion (a `MeshPart`) in a Mesh. Meshes are usually split apart into MeshParts according to material slots. If a single material slot is used across an entire Mesh, then all its triangles will belong to a single MeshPart, and so will render in a single draw call (which is good, because it's much faster to batch many triangles together into fewer draw calls than to send fewer triangles to the GPU in more draw calls). 
+A draw call is when Tetra3D sends triangle data to the GPU to render. This happens for each renderable portion (or `MeshPart`) in a Mesh. Meshes generally are split apart into MeshParts according to material slots. If a single material slot is used across an entire Mesh, then all its triangles will belong to a single MeshPart, and so will render in a single draw call (which is good, because it's much faster to batch many triangles together into fewer draw calls than to send fewer triangles to the GPU in more draw calls). 
 
 Depth testing / intersection has been implemented, but only works between draw calls. However, by using multiple materials on an individual model, you can make it render in multiple draw calls, thereby allowing depth testing between portions of the model, if necessary.
 
-### Merging
+### Static Merging
 
-You can lower draw calls by statically merging Models together using `Model.Merge()`. When statically merging models together, the merged Models' mesh data gets "absorbed" into the calling Model's mesh. This means that you wouldn't be able to move merged models around after merging.
+You can lower draw calls by statically merging Models together using `Model.Merge()`. When statically merging models together, the merged Models' mesh data gets combined with the calling Model's mesh. This means that you wouldn't be able to move or otherwise alter models after static merging.
 
 When merging Models together using `Model.Merge()`, the receiving Model will reuse its existing MeshParts to merge any passed Models' MeshParts as necessary if:
 
 1) a MeshPart with the needed Material already exists, and 
 2) Merging another MeshPart into it won't exceed the triangle limit (21845) / vertex limit (65535).
 
-Otherwise, it will make a new MeshPart as necessary, which means another draw call. In other words, it will be as efficient as possible, and you won't generally have to worry about the results after calling `Model.Merge()`. However, to get the best effects, you want the objects merged to share Materials (see the [stress demo](https://github.com/SolarLune/Tetra3d/blob/main/examples/stress/main.go)). If they have unique materials, then they will all necessitate their own MeshParts, which means you won't get any real benefit from merging them together.
+Otherwise, it will make a new MeshPart as necessary, which means another draw call. In other words, it will be as efficient as possible, and you won't generally have to worry about the results after calling `Model.Merge()`. However, to get any improvement out of static merging, you want the objects merged to share Materials (see the [stress demo](https://github.com/SolarLune/Tetra3d/blob/main/examples/stress/main.go)). If all of the merged Models have unique materials, then they will all necessitate their own MeshParts and render individually, which means you won't get very much benefit from merging them together.
 
 ### Dynamic Batching
 
-Dynamic batching is another tool in the belt of rendering optimization. While not as flexible as static merging and in a bit of a pre-alpha state, it's still rather useful.
+Dynamic batching is another tool in the belt of rendering optimization. While not as flexible as static merging, it's still rather useful.
 
-First, we'll walk through the way rendering Models in Tetra3D works - essentially, after we've fully prepared all data for rendering in `Render()`, we use Ebitengine to render our object - this is done through the `Flush()` function.
+First, we'll walk through the way rendering Models in Tetra3D works. Essentially, after we've fully prepared all data for rendering in `Render()`, we use Ebitengine to actually render the triangles for our object - this is done through the `Flush()` function. The rendering flow for individual objects, then, would look like this:
 
 ```
 Object A:
@@ -28,6 +28,9 @@ Object A:
     Flush()
 Object B:
   MeshPart 0:
+    Render()
+    Flush()
+  MeshPart 1:
     Render()
     Flush()
 Object C:
@@ -36,7 +39,7 @@ Object C:
     Flush()
 ```
 
-... And so on. However, if we're rendering a lot of objects with a single MeshPart and similar visual information, we can avoid flushing until all such objects are rendered, saving a lot of time in the process:
+... And so on. However, if we're rendering a lot of objects with a single, shared Material, we can avoid flushing until all such objects are rendered, saving a lot of time in the process:
 
 ```
 Object A:
@@ -44,6 +47,8 @@ Object A:
     Render()
 Object B:
   MeshPart 0:
+    Render()
+  MeshPart 1:
     Render()
 Object C:
   MeshPart 0:
@@ -51,7 +56,7 @@ Object C:
 Flush() - (Using some common Material setup)
 ```
 
-While not as fast as static merging, dynamic batching is very good for saving time if you have a lot of models that you want to render with a unified material setup while maintaining their dynamic nature (i.e. they can move around individually, they can be animated individually, and so on). 
+While not as fast as static merging, dynamic batching is very good for saving time if you have a lot of models that you want to render with a single Material while maintaining their dynamic nature (i.e. they can move around individually, they can be animated individually, can change color individually, and so on). 
 
 Note, though, that there are restrictions to dynamic batching:
 
@@ -59,8 +64,10 @@ Note, though, that there are restrictions to dynamic batching:
 
 2) Dynamically batched objects all count up to a single vertex count, so we can't have more than the max number of vertices after batching all objects together into a single Model (which at this stage is 65535 vertices, or 21845 triangles).
 
-3) Dynamically batched objects render using whatever meshpart was originally linked when rendering. This is to make it predictable as to how all batched objects appear at all times.
+3) Because we're batching together dynamically batched objects, they can't write to the depth texture individually. This means dynamically batched objects cannot visually intersect with one another - they simply draw behind or in front of one another, and so are sorted according to their objects' depths in comparison to the camera.
 
-4) Because we're batching together dynamically batched objects, they can't write to the depth texture individually. This means dynamically batched objects cannot visually intersect with one another - they simply draw behind or in front of one another, and so are sorted according to their objects' depths in comparison to the camera.
+### Automatic Batching
 
-5) All MeshParts of batched Models will render when a Model is batched.
+Mesh objects can now be automatically batched by changing the Automatic Batching option under the Object panel. When set to either Dynamic Batching or Static Merging, objects will be batched or merged automatically when their parenting changes (i.e. when added to a scene tree). Rendering of these objects will also be automatically handled.
+
+This makes creating efficient levels simpler, as you can automatically merge objects that share a material (like from a tileset), or batch together objects that are similar, but might need to retain some individuality, movement, or interactivity (like destructible trees, randomly colored scene elements, etc).

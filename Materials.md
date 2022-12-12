@@ -50,12 +50,12 @@ The three modes are Off, X/Z, and Full. Below are examples taken from the Animat
 - In X/Z Billboarding (center), the character faces the camera horizontally, but doesn't tilt vertically.
 - In Full Billboarding (right), the character faces the camera on all axes.
 
-Note that for billboarding, the object is rotated assuming -Y in Blender (and +Z in Tetra3D) is forward.
+Note that for billboarding, the object is rotated assuming -Y in Blender (and +Z in Tetra3D) is forward, toward the camera.
 
 ## Tips
 
-When texturing your object in Blender, you should leave the material set to Principled BSDF and then modulate the base color using an image to assign a texture to the Material. (You can do this by clicking the yellow circle next to the Base Color color picker.) By using the Principled shader, textures are properly exported while the preview shows what the material should look like.
+When texturing your object in Blender, you should leave the material set to Principled BSDF and then modulate the base color using an image to assign a texture to the Material. You can do this by clicking the yellow circle next to the Base Color color picker. By using the Principled shader, textures are properly exported while the preview shows what the material should look like.
 
-Color management should be set to sRGB in the file's Render Properties (which is the default) for colors to be visually accurate both in Blender and Tetra3D (as Tetra3D automatically converts colors from sRGB on import).
+Color management should be set to sRGB in the file's Render Properties (which is the default) for colors to be visually accurate both in Blender and Tetra3D (as Tetra3D automatically converts colors specified in Blender from sRGB on import).
 
 If you're not using the add-on, but rather export the scene as vanilla GLTF files, textures will be combined into the GLTF / GLB file, and so will be loaded automatically into Tetra3d when loading a mesh.

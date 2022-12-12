@@ -22,11 +22,11 @@ You can change the filepath and file format to export the data in, as well (note
 
 You can also choose to pack the textures into the GLTF file, which means that they will be automatically loaded from the file when loading the models. If you choose not to pack the textures into the GLTF file, textures will not be loaded automatically when the mesh is loaded. Instead, the `Material.TexturePath` property will populate with the relative path to the texture from the exported mesh file location.
 
-## Collections
+## Collections / Groups
 
-Collections, or groups, are also handled correctly, thanks to the add-on. Essentially, the collection instance object becomes a Node, and the objects that compose the Collection are instantiated and parented to that Node. 
+Collections, or groups, are also handled correctly, thanks to the add-on; this means that Blender Collections can be used similarly to prefabs or scene instances in other engines. Essentially, you create a collection of various objects that you want to instantiate multiple times, and then create and place a Collection Instance for each of those objects. Editing the original edits all of the clones, of course. The collection instance objects become Nodes, and the objects that compose the Collection are instantiated and parented to that Node. 
 
-So, for example, if you have a collection named "Group" that is comprised of two objects (A and B), and place two instances of it in your scene on export, you would end up with a hierarchy like this in-game:
+So, for example, if you have a collection named "Group" that is comprised of two objects, A and B, and place two instances of it in your scene on export, you would end up with a hierarchy like this in-game:
 
 ```
 Root
@@ -40,6 +40,13 @@ Root
       |__ B
 ```
 
+In the above example, both A's and both B's share the same mesh data, but are individual Models that can be altered and positioned at will.
+
+___
+
+Something to note is that in Blender, a Collection is a resource that can "contain" or "use" other resources, like objects. Deleting an object in Blender using the default shortcut, the `x` key, will delete the object from the current scene, but not other scenes or _collections that use that object_. 
+
+This being the case, when you save and export your scene afterwards, the object will still be contained in the collection. To fix this, use 'shift+x' to delete the object from the scene and all collections that are using it, or remove the deleted object from its collections in the Blender Outliner, with the view set to display the resources in the Blender File.
 
 ### Dependent Libraries
 
