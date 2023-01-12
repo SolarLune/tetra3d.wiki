@@ -30,6 +30,51 @@ scene.Root.RemoveChildren(player)
 
 You can also use a Node's `Unparent()` function for the same result. Simply dropping all references to a Node should allow Go's garbage collector to collect the object eventually, meaning this is a safe way to "delete" or "destroy" a Node.
 
+### Extending Nodes
+
+Note that you should _not_ embed Tetra3D node structs into other structs. This is because the "owning" struct would not properly inherit the ability to manipulate and be manipulated in a scene hierarchy. See the following for an example:
+
+```go
+
+type GameCamera struct {
+    *tetra3d.Camera
+}
+
+func NewGameCamera(t3dCam *tetra3d.Camera) *GameCamera {
+    return &GameCamera{Camera:t3dCam}
+}
+
+func (gc *GameCamera) Update() {}
+
+// This is a problem because attempting to, say, unparent an object from the
+// *GameCamera wouldn't work, because nothing would be parented to the
+// *GameCamera reference. Instead, they would be parented to the internal
+// *tetra3d.Camera reference.
+
+```
+
+If you want to extend a Tetra3D node with additional functionality (like, say, an `Update()` function for a game object), make use of the nodes' `Data` properties to add customizeable functionality to them:
+
+```go
+
+type GameCameraHandler struct {}
+
+func NewGameCameraHandler(t3dCam *tetra3d.Camera) *GameCamearHandler {
+    // Create a new GameCameraHandler component and set
+    // the camera's data thusly
+    handler := GameCameraHandler{}
+    t3dCam.SetData(handler)
+    return handler
+}
+
+func (gc *GameCameraHandler) Update() {}
+
+// You now can, for example, loop through all Nodes in a Scene's hierarchy
+// and call Update() on them if their Data() structures supports it, while retaining
+// the original Tetra3D struct types.
+
+```
+
 
 ### World vs. Local Positioning
 

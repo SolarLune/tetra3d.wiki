@@ -66,8 +66,10 @@ Note, though, that there are restrictions to dynamic batching:
 
 3) Because we're batching together dynamically batched objects, they can't write to the depth texture individually. This means dynamically batched objects cannot visually intersect with one another - they simply draw behind or in front of one another, and so are sorted according to their objects' depths in comparison to the camera.
 
+4) After adding models to a model to dynamic batch, the owning object will no longer render its own model, even if all models are removed from its batch.
+
 ### Automatic Batching
 
-Mesh objects can now be automatically batched by changing the Automatic Batching option under the Object panel. When set to either Dynamic Batching or Static Merging, objects will be batched or merged automatically when their parenting changes (i.e. when added to a scene tree). Rendering of these objects will also be automatically handled.
+All of these batching and merging tools are very useful, but can be unwieldly, so it's often easier to automatically batch relevant objects together and let Tetra3D handle it. Mesh objects can be automatically batched by changing the Automatic Batching option under the Object panel (or by setting a Model's `AutoBatchMode` property). When set to either Dynamic Batching or Static Merging, objects will be batched or merged automatically when their parenting changes (i.e. when added to a scene tree). Rendering of these objects will also be automatically handled.
 
-This makes creating efficient levels simpler, as you can automatically merge objects that share a material (like from a tileset), or batch together objects that are similar, but might need to retain some individuality, movement, or interactivity (like destructible trees, randomly colored scene elements, etc).
+This makes creating efficient levels simpler, as you can automatically merge objects that share a material (like from a tileset), or batch together objects that are similar, but might need to retain some individuality, movement, or interactivity (like destructible trees, NPCs, randomly colored scene elements, etc).
