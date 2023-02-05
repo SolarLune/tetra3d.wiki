@@ -41,3 +41,9 @@ You can customize this, though - if you have, for example, a rather large triang
 To customize the broadphase settings, you can alter the broadphase grid's cell size, either in code with `BoundingTriangles.Broadphase.Resize()` (which takes the desired cell size), or in Blender, by checking the "Custom Broadphase Size" checkbox next to the bounds dropdown and then customizing the grid's cell size. You can turn off the broadphase checks by setting the broadphase size to 0, or calling `BoundingTriangles.DisableBroadphase()`.
 
 ![Custom broadphase setting](images/custom-broadphase.png)
+
+### Raytesting
+
+Tetra v0.12 adds the ability to cast rays to check for collisions. Rays are cast from one point to another, against IBoundingObjects. A successful Ray test will return a RayHit struct for each time the ray hit an object (each object can only be hit once by a ray, with the exception of BoundingTriangles objects). A RayHit struct contains relevant information for a successful ray test, like the object, position hit, the collided normal, and the triangle, if it was a BoundingTriangles object.
+
+Note that Capsules are internally handled as two sphere raycast checks, as well as a triangle mesh check for the cylindrical middle section. This is because I am not that smart, and just opted for the simplest solution (construct a cylinder in code and stick it in the middle for a BoundingTriangles check, haha). This being the case, the cylindrical center section is composed of 32 faces around. If this isn't satisfactory and is too coarse for your purposes, let me know so I can create a function to recompose the cylinder.

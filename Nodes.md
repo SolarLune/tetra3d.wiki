@@ -59,7 +59,7 @@ If you want to extend a Tetra3D node with additional functionality (like, say, a
 
 type GameCameraHandler struct {}
 
-func NewGameCameraHandler(t3dCam *tetra3d.Camera) *GameCamearHandler {
+func NewGameCameraHandler(t3dCam *tetra3d.Camera) *GameCameraHandler {
     // Create a new GameCameraHandler component and set
     // the camera's data thusly
     handler := GameCameraHandler{}
