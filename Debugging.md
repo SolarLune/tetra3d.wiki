@@ -1,5 +1,7 @@
 When rendering objects using a camera, it can return useful debug information that you can use to ensure your game is running as smoothly as possible.
 
+The #1 tool to assist with debugging is [TetraTerm](https://github.com/SolarLune/tetraterm), which is a terminal application that hooks into your Tetra3D game, visualizes game data quickly and easily, and allows you to do some simple debugging and game state changes.
+
 ## Camera debug stats
 
 When rendering models through a Camera, Tetra3D will record stats that you can use to optimize and profile your game; they are accessible under `Camera.DebugInfo`, and can be quickly rendered to the screen using `Camera.DrawDebugText()`.
