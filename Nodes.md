@@ -112,18 +112,23 @@ While you can use `Node.Get()` to get a Node using a path, note that `Node.Get(p
 
 Node paths also can "go up one component" using the relative parent notation, "..". In the above example, if you were to want to get the `HouseA` node from the `Player` node, you could do so with `player.Get("../../HouseA")`.
 
-### Searching a Node Tree
+### Searching and Filtering a Node Tree
 
-The second way to easily find a node is by searching for it. You can search a tree of Nodes for one (or more) specific Nodes using a `NodeFilter`. The `NodeFilter` is a slice of INodes, indication a selection of Nodes that fulfill one or more requirements. To get a `NodeFilter`, you would start with the top-level node, call either `Node.Children()` or `Node.ChildrenRecursive()`, and then filter out the nodes you want using the `NodeFilter`'s filtering functions, as follows:
+The second way to easily find a node is by searching for it. You can search a tree of Nodes for one (or more) specific Nodes using a `NodeFilter`. The `NodeFilter` is a slice of INodes, indication a selection of Nodes that fulfill one or more requirements. To get a `NodeFilter`, you would start with the top-level node, call `Node.SearchTree()`, and then filter out the nodes you want using the `NodeFilter`'s filtering functions, as follows:
 
 ```go
 root := gameScene.Root
 
-// Filter out only the Nodes that have the "kid" tag
-kids := root.ChildrenRecursive().ByTags("kid")
+// Filter out only the Nodes under the root that have the "kid" tag.
+kids := root.SearchTree().ByProps("kid")
 
-// You can also chain together filtering functions
-trainers := kids.ByType(tetra3d.NodeTypeNode).ByTags("trainer")
+// You can also chain together filtering functions:
+trainers := kids.ByType(tetra3d.NodeTypeNode).ByProps("trainer")
+
+// Note that node filtering is lazily executed to prevent allocating a slice for each filter function.
+// Call a "finishing function" like .INodes() to get the result as a slice:
+
+result := trainers.INodes()
 
 // NodeFilter.ByFunc() allows you to use a function to filter out a Node as well.
 newbs := trainers.ByFunc(func(node INode) bool { 
@@ -133,12 +138,29 @@ newbs := trainers.ByFunc(func(node INode) bool {
 
 ```
 
-## Tags
-
-A Node's `Tags` object is essentially a map of string keys to `interface{}` values, which can hold any type. Each Node has a Tags object, allowing you to easily get Nodes by these tags. For example, if you were to make a bomb that explodes and destroys objects around it, you could assign a `damageable` tag (with whatever value you wanted) to all Nodes that are damageable, and then get all nodes in the Scene with the tag:
+If you don't need to pass the slice of Nodes to anything, but rather simply want to operate on a set of nodes, you can avoid allocating a slice to store the result by using `NodeFilter.ForEach()`:
 
 ```go
-damageable := scene.Root.ChildrenRecursive().ByTags("damageable") // Returns []INode
+
+g.Scene.Root.SearchTree().
+    ByProps("hp").
+    Not(g.Scene.Root.Get("Player")).
+    ForEach(
+        func(node tetra3d.INode) {
+            // Set the "hp" property to 0 of all nodes with the "hp" property except for the Player
+            node.Properties().Get("hp").Set(0)
+        },
+    )
+
+```
+
+## Properties
+
+A Node's `Properties` object is essentially a map of string keys to values that can hold any type. You can also easily get Nodes using these properties as identifying tags. For example, if you were to make a bomb that explodes and destroys objects around it, you could assign a `damageable` property (with whatever value you wanted) to all Nodes that are damageable, and then get all damage-able nodes nearby with the tag:
+
+```go
+bomb := scene.Root.Get("Bomb")
+damageable := scene.Root.SearchTree().ByProps("damageable").ByFunc(func(damageable INode) bool { return bomb.DistanceTo(damageable) < 10 }).INodes() // Returns []INode
 ```
 
 ## Types
@@ -166,13 +188,13 @@ fmt.Println(pType.Is(tetra3d.NodeTypeDirectionalLight)) // prints "false" - a Po
 You can use the type to search for Nodes as well:
 
 ```go
-lights := scene.Root.ChildrenRecursive.ByType(tetra3d.NodeTypeLight) // Returns a []INode, which should contain only light INodes
+lights := scene.Root.SearchTree().ByType(tetra3d.NodeTypeLight).ILights() // Returns []ILight
 ```
 
 Though there are also functions to easily filter out Lights, Models, and BoundingObjects from `NodeFilter`:
 
 ```go
-onlyModels := scene.Root.ChildrenRecursive().Models() // Returns a []*Model
+onlyModels := scene.Root.SearchTree().Models() // Returns a []*Model
 ```
 
 The type hierarchy is as follows:

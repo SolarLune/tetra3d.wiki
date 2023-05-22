@@ -28,28 +28,26 @@ Clear color and fog settings can be altered in the World Properties section. Whe
 
 ## Collections / Groups
 
-Collections, or groups, are also handled correctly, thanks to the add-on; this means that Blender Collections can be used similarly to prefabs or scene instances in other engines. Essentially, you create a collection of various objects that you want to instantiate multiple times, and then create and place a Collection Instance for each of those objects. Editing the original edits all of the clones, of course. The collection instance objects become Nodes, and the objects that compose the Collection are instantiated and parented to that Node. 
+Collections, or groups, are also handled correctly, thanks to the add-on; this means that Blender Collections can be used similarly to prefabs or scene instances in other engines. Essentially, you create a collection of various objects that you want to instantiate multiple times, and then create and place a Collection Instance for each of those objects. Editing the original edits all of the clones, of course. The collection instance objects in Blender are substituted for their contents when the collection is placed in Tetra3D.
 
-So, for example, if you have a collection named `Foliage` that is comprised of two objects, `Tree` and `Bush`, and place two instances of it in your scene in Blender, you would end up with a hierarchy like this when loaded into Tetra3D:
+So, for example, if you have a collection named `FoliageCollection` that is comprised of three objects - `Tree` and `Bush` parented to a `Foliage` object, and place two instances of it in your scene in Blender, you would end up with a hierarchy like this when loaded into Tetra3D:
 
 ```
 Root
   |
-  |_ Foliage
+  |_ Foliage (object named "FoliageCollection" in Blender)
   |   |__ Tree
   |   |__ Bush
   |
-  |_ Foliage.001
+  |_ Foliage (object named "FoliageCollection.001" in Blender)
       |__ Tree
       |__ Bush
 ```
 
-In the above example, both Trees and Bushes share the same mesh data, but are individual Models that can be altered and positioned at will.
-
 ___
 
 Something to note is that in Blender, a Collection is a resource that can "contain" or "use" other resources, like objects. Deleting an object in Blender using the default shortcut, the `x` key, will delete the object from the current scene, but not other scenes or _collections that use that object_. 
-
+ 
 This being the case, when you save and export your scene afterwards, the object will still be contained in the collection. To fix this, use 'shift+x' to delete the object from the scene and all collections that are using it, or remove the deleted object from its collections in the Blender Outliner, with the view set to display the resources in the Blender File.
 
 ### Dependent Libraries

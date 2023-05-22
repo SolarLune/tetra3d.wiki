@@ -1,10 +1,22 @@
 ## Importing Cameras
 
-Previously, when exporting cameras through Tetra3D, they would have a node added to correct the orientation difference between Blender and Tetra3D / OpenGL / GLTF. However, this is no longer done with the latest version of the GLTF exporter in the current version of Blender (3.2.1). Now, cameras are serialized and deserialized as individual nodes, as one might expect.
+Previously, when exporting cameras through Tetra3D, they would have a node added to correct the orientation difference between Blender and Tetra3D / OpenGL / GLTF. However, this is no longer done with the latest version of the GLTF exporter in the current version of Blender (3.2.1). Now, cameras are serialized and deserialized as individual nodes with no corrections, as one might expect.
 
 ## Camera Sizes
 
-Cameras can be created with `tetra3d.NewCamera(w, h)`, and takes the width and height of the camera's backing texture. If a camera needs to be resized, you can do so with `Camera.Resize(newWidth, newHeight)`. Cameras imported through a GLTF file have a default import size of 1920x1080, though this can be changed prior to import using the `GLTFLoadOptions` struct.
+All Cameras in a given blend file share the same global render resolution - this can be altered in the Tetra3D Render Properties panel.
+
+![Render properties showing the resolution](images/SectorRendering.png)
+
+Cameras can be dynamically created with `tetra3d.NewCamera(w, h)`, and takes the width and height of the camera's backing texture. If a camera needs to be resized, you can do so with `Camera.Resize(newWidth, newHeight)`.
+
+## Field of View and Ortho Scale
+
+In Blender, the field of view is changeable on the Camera's Camera Data panel. The field of view as displayed in Blender is either the vertical or horizontal field of view, depending on the aspect ratio of the game resolution - in Tetra3D, the field of view is always vertical. For simplicity, the Tetra3D Camera Properties panel has the relevant fields, as well as a FOV slider that works for vertical field of view values to ensure consistency between Blender's camera view and Tetra3D.
+
+In Blender, the ortho scale of an orthographic camera indicates how many world units across the camera covers from left to right - this is the same in Tetra3D.
+
+### Dynamically changing aspect ratio
 
 Camera size influences the overall fidelity of the render, as well as its aspect ratio. The aspect ratio can be changed on the fly to match the game window, for example, by resizing the camera in the game's `Layout()` function. If you take into account a "base size" when resizing, this allows you to keep your game render looking consistent while also scaling it to match your player's monitor / window size. Here's a simple example:
 
