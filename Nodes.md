@@ -120,20 +120,19 @@ The second way to easily find a node is by searching for it. You can search a tr
 root := gameScene.Root
 
 // Filter out only the Nodes under the root that have the "kid" tag.
-kids := root.SearchTree().ByProps("kid")
+kids := root.SearchTree().ByPropNames("kid")
 
 // You can also chain together filtering functions:
-trainers := kids.ByType(tetra3d.NodeTypeNode).ByProps("trainer")
+trainers := kids.ByType(tetra3d.NodeTypeNode).ByPropNames("trainer")
 
 // Note that node filtering is lazily executed to prevent allocating a slice for each filter function.
 // Call a "finishing function" like .INodes() to get the result as a slice:
-
 result := trainers.INodes()
 
 // NodeFilter.ByFunc() allows you to use a function to filter out a Node as well.
 newbs := trainers.ByFunc(func(node INode) bool { 
     tags := node.Tags() 
-    return tags.GetAsInt("age") <= 10
+    return tags.Get("age").AsInt() <= 10
 }
 
 ```
@@ -143,7 +142,7 @@ If you don't need to pass the slice of Nodes to anything, but rather simply want
 ```go
 
 g.Scene.Root.SearchTree().
-    ByProps("hp").
+    ByPropNames("hp").
     Not(g.Scene.Root.Get("Player")).
     ForEach(
         func(node tetra3d.INode) {
@@ -160,7 +159,7 @@ A Node's `Properties` object is essentially a map of string keys to values that 
 
 ```go
 bomb := scene.Root.Get("Bomb")
-damageable := scene.Root.SearchTree().ByProps("damageable").ByFunc(func(damageable INode) bool { return bomb.DistanceTo(damageable) < 10 }).INodes() // Returns []INode
+damageable := scene.Root.SearchTree().ByPropNames("damageable").ByFunc(func(damageable INode) bool { return bomb.DistanceTo(damageable) < 10 }).INodes() // Returns []INode
 ```
 
 ## Types
@@ -188,7 +187,7 @@ fmt.Println(pType.Is(tetra3d.NodeTypeDirectionalLight)) // prints "false" - a Po
 You can use the type to search for Nodes as well:
 
 ```go
-lights := scene.Root.SearchTree().ByType(tetra3d.NodeTypeLight).ILights() // Returns []ILight
+lights := scene.Root.SearchTree().ByType(tetra3d.NodeTypePointLight).INodes() // Returns []INode, but specifically consisting of PointLights
 ```
 
 Though there are also functions to easily filter out Lights, Models, and BoundingObjects from `NodeFilter`:
@@ -232,3 +231,33 @@ NodeTypeNode
      |
      |--- NodeTypePath
 ```
+
+## Watching Nodes for Changes
+
+If you want to watch a node tree for changes, you can do that with the TreeWatcher utility struct. You create a new TreeWatcher with a reference to the rootNode and a callback to be called when the tree changes, and then call `Tree.Update()` every frame. When any node underneath the root node is parented or unparented, the callback function will be called.
+
+```go
+
+type Game struct {
+    Watch *tetra3d.TreeWatcher
+    Scene *tetra3d.Scene
+}
+
+func (g *Game) Init() {
+
+    g.Watch = tetra3d.NewTreeWatcher(g.Scene.Root, func(node tetra3d.INode) {
+        fmt.Println("The following node has been removed or added to the scene tree:")
+        fmt.Println(node)
+        },
+    )
+
+}
+
+func (g *Game) Update() error {
+    g.Watch.Update()
+    return nil
+}
+
+```
+
+You can also use it, of course, on any node, not just a scene's root node.

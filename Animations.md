@@ -41,3 +41,9 @@ _The two marker types; local pose markers on the left, and normal markers on the
 Markers are small indicators indicating when something should happen in an animation. There are two kinds of markers in Blender - local pose markers (which look like diamonds / Blender bones, and are local to the currently selected animation), and "normal", non-local markers (which persist across multiple animations and look like triangles). 
 
 _Local pose markers_, specifically, are supported by Tetra3D. Local markers that are placed within Blender Animations get exported by the Blender add-on to the corresponding `Tetra3d.Animation`. You can check the markers directly in `Animation.Markers`, or pass a callback function to `AnimationPlayer.OnMarkerTouch()` to be notified when a marker is touched in the process of playing back an animation.
+
+## Layering Animations
+
+Calling `AnimationPlayer.Update()` updates the nodes under the animation player's root, allowing you to play back an animation. If you want to play back multiple animations at the same time on a single root node / armature, you'll need to create another AnimationPlayer with the same root node for the armature's base and ensure that the animations you have to play don't have any node channels in common (i.e. one animation can be comprised of an upper body animation while another can be of the lower body).
+
+Calling `AnimationPlayer.Update()` also updates the nodes all at once, meaning that you can modify the position, scale, and rotation of each node _after_ calling `Update()`. This is useful in case you need to, for example, have a bone track a position in space while playing back an animation.
