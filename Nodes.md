@@ -28,7 +28,14 @@ To remove it from the scene, you can use the root node's `RemoveChildren()` func
 scene.Root.RemoveChildren(player)
 ```
 
-You can also use a Node's `Unparent()` function for the same result. Simply dropping all references to a Node should allow Go's garbage collector to collect the object eventually, meaning this is a safe way to "delete" or "destroy" a Node.
+You can also use the child Node's `Unparent()` function for the same result. Simply dropping references to a Node that no longer lies in a Scene's hierarchy should allow Go's garbage collector to collect the object eventually, assuming there's no living references to them. This means that this should be a safe way to "delete" or "destroy" a Node.
+
+Because getting a node from a scene is very common, the `tetra3d.Scene` type has functions to quickly get or find a Node:
+
+```go
+scene.Get("level/player") // Get a Node by node path exactly...
+scene.FindNode("player")  // ... Or by searching for the Node by its exact name
+```
 
 ### Extending Nodes
 
@@ -36,6 +43,8 @@ Note that you should _not_ embed Tetra3D node structs into other structs. This i
 
 ```go
 
+// Say we wanted to make a custom Camera, and to do this, we tried to embed a 
+// tetra3d.Camera in our custom struct:
 type GameCamera struct {
     *tetra3d.Camera
 }
@@ -46,14 +55,16 @@ func NewGameCamera(t3dCam *tetra3d.Camera) *GameCamera {
 
 func (gc *GameCamera) Update() {}
 
-// This is a problem because attempting to, say, unparent an object from the
+// Now we can make additional functions and make use of tetra3d.Camera's inherent 
+// functions and properties.
+
+// However, this is a problem because attempting to, say, unparent a Node from the
 // *GameCamera wouldn't work, because nothing would be parented to the
-// *GameCamera reference. Instead, they would be parented to the internal
-// *tetra3d.Camera reference.
+// *GameCamera - children are parented to the internal *tetra3d.Camera reference.
 
 ```
 
-If you want to extend a Tetra3D node with additional functionality (like, say, an `Update()` function for a game object), make use of the nodes' `Data` properties to add customizeable functionality to them:
+If you want to extend a Tetra3D node with additional functionality (like, say, an `Update()` function for a game object), make use of the nodes' `Data` properties to add customizeable functionality:
 
 ```go
 
@@ -114,7 +125,7 @@ Node paths also can "go up one component" using the relative parent notation, ".
 
 ### Searching and Filtering a Node Tree
 
-The second way to easily find a node is by searching for it. You can search a tree of Nodes for one (or more) specific Nodes using a `NodeFilter`. The `NodeFilter` is a slice of INodes, indication a selection of Nodes that fulfill one or more requirements. To get a `NodeFilter`, you would start with the top-level node, call `Node.SearchTree()`, and then filter out the nodes you want using the `NodeFilter`'s filtering functions, as follows:
+The second way to easily find a node is by searching for it. You can search a tree of Nodes for one (or more) specific Nodes using a `NodeFilter`. The `NodeFilter` is a slice of INodes, indicating a selection of Nodes that fulfill one or more requirements. To get a `NodeFilter`, you would start with the top-level node, call `Node.SearchTree()`, and then filter out the nodes you want using the `NodeFilter`'s filtering functions, as follows:
 
 ```go
 root := gameScene.Root
