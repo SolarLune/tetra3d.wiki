@@ -30,4 +30,8 @@ Active Lights (current out of total)
 
 ## Bounds debugging
 
-You can use `Camera.DrawDebugBounds()` to draw the shapes for bounds objects onscreen to help debug where they're placed. `Camera.DrawDebugBoundsColored()` allows you to draw the bounds for shapes using different colors for each of the different bounds types.
+You can use `Camera.DrawDebugBoundsColored()` to draw the shapes for bounds objects onscreen to help debug where they're placed.
+
+## TetraTerm
+
+[Tetraterm](https://github.com/SolarLune/tetraterm) is very useful for debugging projects, particularly the scene hierarchy.
