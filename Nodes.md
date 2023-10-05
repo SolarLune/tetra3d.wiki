@@ -68,12 +68,14 @@ If you want to extend a Tetra3D node with additional functionality (like, say, a
 
 ```go
 
-type GameCameraHandler struct {}
+type GameCameraHandler struct {
+    Camera *tetra3d.Camera
+}
 
 func NewGameCameraHandler(t3dCam *tetra3d.Camera) *GameCameraHandler {
     // Create a new GameCameraHandler component and set
     // the camera's data thusly
-    handler := GameCameraHandler{}
+    handler := GameCameraHandler{ Camera : t3dCam }
     t3dCam.SetData(handler)
     return handler
 }
@@ -97,7 +99,7 @@ Getting and setting local properties is, overall, faster than doing so with worl
 
 ### Cloning Nodes
 
-Nodes can be cloned using `Node.Clone()`. This returns a deep copy of the Node, allowing you to freely change and place the copy in another location in the scene hierarchy, or copy a node from a source scene / library to another scene. 
+Nodes can be cloned using `Node.Clone()`. This returns a deep copy of the Node, allowing you to freely change and place the copy in another location in the scene hierarchy, or copy a node from a source scene / library to another scene. You can reparent nodes by calling `Node.AddChildren(children ...tetra3d.INode)`, `Node.RemoveChildren(children ...tetra3d.INode)` or `Node.Unparent()`.
 
 Most resources have such a `Clone()` function allowing you to clone them easily. For example, Scenes should also be Cloned if you want to edit their contents while being able to return to their original state by cloning them again to "restart" a given scene.
 
@@ -141,7 +143,7 @@ trainers := kids.ByType(tetra3d.NodeTypeNode).ByPropNames("trainer")
 result := trainers.INodes()
 
 // NodeFilter.ByFunc() allows you to use a function to filter out a Node as well.
-newbs := trainers.ByFunc(func(node INode) bool { 
+newbs := trainers.ByFunc(func(node tetra3d.INode) bool { 
     tags := node.Tags() 
     return tags.Get("age").AsInt() <= 10
 }

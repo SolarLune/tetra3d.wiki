@@ -8,7 +8,9 @@ To enable sectors, simply check off the "Is a Sector" checkbox in Blender on the
 
 ... or on Cameras directly with `Camera.SectorRendering`.
 
-Doing this creates a Sector on a Model when it is loaded into a Scene in Tetra3d. Each Sector is comprised of an AABB that should completely surround a Model. This being the case, Sectors currently need to have width, height, and depth in order for it to work (so you can't have, say a flat plain model be an effective sector - it would need triangles to extend the sector AABB upwards as well). Sectors are automatically connected to each other by touch / enclosure. If multiple Sectors overlap and a Camera lies within all of these Sectors, then the Camera will consider the physically smallest Sector to be the Sector that it's in (think "being inside a room (a sector) in an house (a bigger sector)").
+Doing this creates a Sector on a Model when it is loaded into a Scene in Tetra3d. Each Sector is comprised of an AABB that should completely surround a Model. This being the case, Sectors currently need to have width, height, and depth in order for it to work (so you can't have, say a flat plain model be an effective sector - it would need triangles to extend the sector AABB upwards as well). Sectors can be connected in one of two different ways - either by sectors that share vertex positions, or if their AABBs touch each other. 
+
+If multiple Sectors overlap and a Camera lies within all of these Sectors, then the Camera will consider the physically smallest Sector to be the Sector that it's in (think "being inside a room (a sector) in an house (a bigger sector)").
 
 Sectors are usually static, though if you need to move one in-game, its list of neighboring Sectors can be updated on command. You can do this by accessing the Sector through the Model (`Model.Sector`), and then calling `Sector.Neighbors.Clear()` followed by `Sector.UpdateNeighbors(others)` with a slice of the other sector models in the scene.
 

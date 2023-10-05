@@ -52,6 +52,10 @@ The three modes are Off, X/Z, and Full. Below are examples taken from the Animat
 
 Note that for billboarding, the object is rotated assuming -Y in Blender (and +Z in Tetra3D) is forward, toward the camera.
 
+## Vertex Coloring
+
+Vertex colors can be used to bring a space to life, particularly for indoor areas. Retro games made extensive use of vertex coloring for faking shading and visual effects, and the results can be the same here. The usual way you'd make use of vertex coloring for affecting shadowing and ambient occlusion is to make use of Blender's built-in Dirty Vertex Colors operator. This option is found underneath the Paint menu in Vertex Paint mode. When used, Dirty Vertex Colors generates darker vertex colors based on the cavity, recesses, and corners of the mesh.
+
 ## Tips
 
 When texturing your object in Blender, you should leave the material set to Principled BSDF and then modulate the base color using an image to assign a texture to the Material. You can do this by clicking the yellow circle next to the Base Color color picker. By using the Principled shader, textures are properly exported while the preview shows what the material should look like.

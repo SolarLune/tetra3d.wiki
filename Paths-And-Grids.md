@@ -14,6 +14,8 @@ _A mesh in Blender that becomes a Grid in Tetra3D_
 
 Grids are something like Paths, but they don't have a beginning or end - instead, they are made from a mesh and represent a network. For a Grid, the vertices of the mesh become GridPoints (nodes representing positions in space), and the edges between these vertices become connections between these points. Just like a normal mesh, each GridPoint (or vertex) can connect to one or more other GridPoints. This being the case, Grids can be used to easily perform some basic pathfinding around a static scene.
 
+Connections to GridPoints are comprised of one-way pairs, with each connection having a cost and a passability. This is done so that pathfinding could be one-way, or that one connection to a node be higher cost than another connection (i.e. if a path to a node passes over a wall).
+
 Similarly to Paths, to navigate an object on a Grid, you can simply use a PathStepper and give it a GridPath to follow. You generate GridPaths by using `GridPoint.PathTo(other *GridPoint)` - to get the nearest grid point to a position in world, you can use `Grid.NearestGridPoint()`.
 
 To turn a mesh into a Grid, simply select it and press the "Grid" button under the Object Type: section of the Tetra3D Object Properties panel. Only mesh objects have the option to turn into a Grid - note that Grids are not visible in Tetra3D, as well.
