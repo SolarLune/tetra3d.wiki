@@ -38,6 +38,17 @@ Materials can have custom composition modes, enabling you to change how they ren
 
 For a visual example, see the compositing example.
 
+NOTE: Objects will render using their texture (assuming they have one), which means that textures rendered with additive or multiplicative blending can render oddly against the screen background if they're completely opaque black and white rather than partially transparent. (This is probably because while blending works fine against other objects within the same texture, when the texture is drawn to the screen, it blends against a transparent background, so it appears to render "normally".) To resolve this, render something behind these objects, or convert the texture from ranging from black to white, to ranging from transparent to white. You can do this in GIMP in the Layer > Transparency > Color to Alpha option.
+
+
+![alphaComparison1](images/alphaComparison1.png)
+
+_In the above picture, the flare particle on the left is black and white, while the right has had the black color converted to alpha transparency._
+
+![alphaComparison2](images/alphaComparison2.png)
+
+_In the above picture, the flare on the left is rendering with additive blending, but no transparency on the particle. While this works fine when rendering against other objects, it shows up as black against the background (which is just a transparent world color). This is resolved by using the texture on the right above and converting the black color to transparent._
+
 ## Billboarding
 
 Billboarding is when an object constantly faces the camera. This technique was used frequently in retro games to reduce poly counts, or give the effect of a perfect sphere by using a flat circle for a texture, for example. Billboarding is implemented in Tetra3D as a setting on the material, indicating how the object should face the Camera. Tetra3D's built-in billboarding does not currently work with armature-animated objects.
