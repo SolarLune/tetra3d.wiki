@@ -247,28 +247,56 @@ NodeTypeNode
 
 ## Watching Nodes for Changes
 
-If you want to watch a node tree for changes, you can do that with the TreeWatcher utility struct. You create a new TreeWatcher with a reference to the rootNode and a callback to be called when the tree changes, and then call `Tree.Update()` every frame. When any node underneath the root node is parented or unparented, the callback function will be called.
+If you want to watch a node for changes, you can do that with a Node's `Callbacks()` object. Each Node has a callback object with customizeable callback functions. It's best to think of a Node as a "prototype" when you set its callback through this method, in that each cloned Node will share the same function. Be sure to refer to the correct Node when defining the function!
+
+Example:
 
 ```go
 
+// Let's say "Player" represents a player game object...
+type Player struct {
+    Node tetra3d.INode
+}
+
+func NewPlayer(node tetra3d.INode) {
+    p := &Player{
+        Node: node,
+    }
+    return p
+}
+
+// ...and let's say "Game" is a struct that contains all of our game data.
 type Game struct {
-    Watch *tetra3d.TreeWatcher
     Scene *tetra3d.Scene
 }
 
 func (g *Game) Init() {
 
-    g.Watch = tetra3d.NewTreeWatcher(g.Scene.Root, func(node tetra3d.INode) {
-        fmt.Println("The following node has been removed or added to the scene tree:")
-        fmt.Println(node)
-        },
-    )
+    // Load the library that contains relevant scenes
+	library, err := tetra3d.LoadGLTFData(bytes.NewReader(libraryData), nil)
+	if err != nil {
+		panic(err)
+	}
 
-}
+    for _, scene := range library.Scenes {
 
-func (g *Game) Update() error {
-    g.Watch.Update()
-    return nil
+        // Loop through all nodes that have a "gameobject" property and define their callbacks.
+        scene.Root.SearchTree().ByPropNameRegex("gameobject").ForEach(func(node tetra3d.INode) bool) {
+            // Check the node's "gameobject" property to see what kind of game object it is...
+            switch node.Properties().Get("gameobject").AsString() {
+                case "player":
+                    node.Callbacks().OnClone = func(clonedNode tetra3d.INode) {
+                        clonedNode.SetData(NewPlayer(clonedNode)) // Create a new Player object and set it to the cloned node's Data() pointer.
+                    }
+            }
+        }
+
+    }
+
+    // Now, when we clone the level, if the player model is also present, its OnClone() function will execute,
+    // creating a new Player data object for that model.
+    g.Scene = library.SceneByName("Level 1").Clone()
+
 }
 
 ```

@@ -46,9 +46,9 @@ Root
 
 ___
 
-Something to note is that in Blender, a Collection is a resource that can "contain" or "use" other resources, like objects. Deleting an object in Blender using the default shortcut, the `x` key, will delete the object from the current scene, but not other scenes or _collections that use that object_. 
+Something to note is that in Blender, a Collection is a resource that can "contain" or "use" other resources, like objects. Deleting an object in Blender using the default shortcut, the `x` key, will delete the object from the current scene, but not other scenes or _collections that use that object_. When you export a scene with Tetra3D, objects deleted from scenes but not collections will also be deleted - otherwise, they will still show up in your export, despite them not appearing in the scene.
  
-This being the case, when you save and export your scene afterwards, the object will still be contained in the collection. To fix this, use 'shift+x' to delete the object from the scene and all collections that are using it, or remove the deleted object from its collections in the Blender Outliner, with the view set to display the resources in the Blender File.
+You can also do this manually with `shift+x` to delete the object from the scene and all collections that are using it, or remove the deleted object from its collections in the Blender Outliner, with the view set to display the resources in the Blender File.
 
 ### Dependent Libraries
 
